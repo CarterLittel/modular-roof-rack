@@ -1,0 +1,10 @@
+# CAD and images are binary: no line-ending conversion, no text diffs.
+*.stl  binary
+*.STL  binary
+*.step binary
+*.stp  binary
+*.png  binary
+*.jpg  binary
+*.heic binary
+# Largest file is ~10 MB, so Git LFS is not used yet. If CAD revisions grow the repo,
+# switch with:  git lfs install && git lfs track "*.stl" "*.step"

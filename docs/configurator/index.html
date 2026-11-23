@@ -1,0 +1,1495 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Link Rack Configurator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: workshop bench. Controls rail on the left, 3D bay on the right, readout strip and section drawing under it. */
+:root {
+  --bg: #e9edf1;
+  --panel: #f7f9fb;
+  --ink: #18212b;
+  --muted: #5b6876;
+  --line: #cfd7df;
+  --accent: #dd5f1f;        /* ratchet-strap orange */
+  --accent-ink: #ffffff;
+  --ok: #2f8a57;
+  --warn: #b7791f;
+  --bad: #c2372f;
+  --scene: #dfe5ea;
+  --font-display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171d; --panel: #1a2129; --ink: #e4e9ee; --muted: #93a0ad; --line: #2c3743;
+    --accent: #f07a3a; --accent-ink: #1a0d05; --ok: #4fb57c; --warn: #d9a441; --bad: #e5675e; --scene: #1d252e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171d; --panel: #1a2129; --ink: #e4e9ee; --muted: #93a0ad; --line: #2c3743;
+  --accent: #f07a3a; --accent-ink: #1a0d05; --ok: #4fb57c; --warn: #d9a441; --bad: #e5675e; --scene: #1d252e;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; }
+* { box-sizing: border-box; }
+.app { display: grid; grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+header {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px;
+  padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--line); background: var(--panel);
+}
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: .01em; margin: 0; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.caveat { font-size: 12.5px; color: var(--muted); max-width: 70ch; line-height: 1.4; }
+.caveat b { color: var(--ink); font-weight: 600; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+button, select, input { font: inherit; color: inherit; }
+.chip {
+  border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 4px 11px; cursor: pointer; font-size: 12.5px;
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+aside {
+  overflow-y: auto; border-right: 1px solid var(--line); background: var(--panel);
+  padding-block: 12px 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+.group { display: flex; flex-direction: column; gap: 10px; }
+.group h2 {
+  font-family: var(--font-display); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .09em;
+  color: var(--muted); margin: 0; padding-bottom: 4px; border-bottom: 1px solid var(--line);
+}
+.field { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; }
+.field label { font-size: 13px; }
+.field output { font-family: var(--font-data); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.field input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.field .hint { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+select { width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.zone { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); }
+.zone-head { display: flex; align-items: center; gap: 8px; }
+.zone-head b { font-family: var(--font-display); font-size: 15px; font-weight: 600; }
+.zone-head .tag { margin-left: auto; }
+.row { display: flex; align-items: center; gap: 8px; }
+.row > span { font-size: 12.5px; color: var(--muted); flex: 1; }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.stepper button { border: 0; background: transparent; width: 28px; height: 26px; cursor: pointer; font-size: 15px; }
+.stepper button:hover { background: var(--line); }
+.stepper output { min-width: 34px; text-align: center; font-family: var(--font-data); font-size: 12.5px; }
+.check { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; cursor: pointer; }
+.check input { accent-color: var(--accent); }
+.tag { font-family: var(--font-data); font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.tag.ok { color: var(--ok); } .tag.warn { color: var(--warn); } .tag.bad { color: var(--bad); }
+
+main { display: grid; grid-template-rows: minmax(260px, 1fr) auto; min-height: 0; min-width: 0; }
+.bay { position: relative; min-height: 0; background: var(--scene); }
+.bay canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.views { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.views .chip { background: var(--panel); }
+.views .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+[hidden] { display: none !important; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; pointer-events: none; }
+.count { position: absolute; top: 10px; right: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; max-width: min(320px, 60%); }
+.count b { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.count b small { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+.count span { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.count .split { font-family: var(--font-data); font-size: 12px; color: var(--ink); }
+tr.current td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.sizing { margin-top: 14px; }
+.sizing p { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.legend { position: absolute; right: 10px; bottom: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 11.5px; display: flex; gap: 12px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+.readout {
+  border-top: 1px solid var(--line); background: var(--panel); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px;
+  padding-block: 12px; padding-left: 16px; padding-right: max(16px, env(safe-area-inset-right, 0px)); max-height: 46vh; overflow-y: auto;
+}
+.readout h3 { font-family: var(--font-display); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 0 0 6px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th { text-align: left; font-weight: 500; color: var(--muted); font-size: 11.5px; padding: 3px 8px 5px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 14px; margin-top: 10px; }
+.fact { display: flex; flex-direction: column; gap: 1px; }
+.fact span { font-size: 11.5px; color: var(--muted); }
+.fact b { font-family: var(--font-data); font-weight: 500; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.fact small { font-size: 11px; color: var(--muted); }
+.section canvas { width: 100%; display: block; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.section p { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+
+@media (max-width: 860px) {
+  html, body { height: auto; }
+  .app { display: flex; flex-direction: column; height: auto; }
+  aside { order: 3; border-right: 0; border-top: 1px solid var(--line); overflow: visible; padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  main { order: 2; display: flex; flex-direction: column; }
+  .bay { height: 58vh; min-height: 300px; }
+  .readout { grid-template-columns: minmax(0, 1fr); max-height: none; padding-left: max(16px, env(safe-area-inset-left, 0px)); }
+  .presets { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="app">
+  <header>
+    <h1>Link Rack <span>Configurator</span></h1>
+    <div class="caveat"><b>Approximate fit and force tool, not FEA.</b> Chain shape comes from a simple constraint solve and forces from strap geometry. Check pin, bolt and clamp strength with analysis or a pull test.</div>
+    <div class="presets" id="presets" role="group" aria-label="Load presets"></div>
+  </header>
+
+  <aside id="controls">
+    <section class="group">
+      <h2>Strap</h2>
+      <div class="field"><label for="tension">Ratchet tension</label><output id="tensionOut"></output>
+        <input type="range" id="tension" min="0" max="2500" step="25" value="800">
+        <div class="hint">A typical 1 in ratchet strap is rated about 2,200 N (500 lbf) working load.</div></div>
+      <div class="field"><label for="offset">Pivot offset</label><output id="offsetOut"></output>
+        <input type="range" id="offset" min="0" max="15" step="0.5" value="5">
+        <div class="hint">Distance between strap line and pin line. Adds down-pressure where the chain lies flat.</div></div>
+    </section>
+
+    <section class="group">
+      <h2>Links</h2>
+      <div class="field"><label for="linkType">Strap link</label><span></span>
+        <select id="linkType" style="grid-column:1/-1">
+          <option value="v3">Wings v3 · 90° (current)</option>
+          <option value="v4">Wings v4 (lightened, ~78° bend closed)</option>
+          <option value="long">Long Copy v2 (pin, older)</option>
+          <option value="longbolt">Long Bolt (through-bolt, older)</option>
+          <option value="wing">Wing small segment v1 (older)</option>
+          <option value="cutout">Cutout 0.5 / 0.75 wing (older)</option>
+        </select></div>
+      <div class="field"><label for="linkLen">Link length</label><output id="linkLenOut"></output>
+        <input type="range" id="linkLen" min="45" max="120" step="5" value="75">
+        <div class="hint" id="pitchHint"></div></div>
+      <div class="field"><label for="theta">Max wrap per joint (older links)</label><output id="thetaOut"></output>
+        <input type="range" id="theta" min="8" max="60" step="1" value="35">
+        <div class="hint" id="thetaHint"></div></div>
+    </section>
+
+    <section class="group">
+      <h2>Section kit, per bar</h2>
+      <div class="field"><label for="kitBase">Base chain</label><output id="kitBaseOut"></output>
+        <input type="text" id="kitBase" value="5, 5, 5, 5, 3, 2" inputmode="numeric" autocomplete="off" style="grid-column:1/-1;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-family:var(--font-data);font-size:12.5px">
+        <div class="hint" id="kitBaseHint"></div></div>
+      <div class="field"><label for="kitSpares">Spare sections in the car</label><output id="kitSparesOut"></output>
+        <input type="text" id="kitSpares" value="3, 3, 2" inputmode="numeric" autocomplete="off" style="grid-column:1/-1;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-family:var(--font-data);font-size:12.5px">
+        <div class="hint">Links per section, comma separated. Joints inside a section are permanent bolts; section ends are keyed fold-to-release couplers, and separators clamp the exposed tongue at a section end.</div></div>
+      <button class="chip" id="fitSpares" type="button" style="align-self:flex-start">Fit spares to this load</button>
+    </section>
+
+    <section class="group">
+      <h2>Crossbars</h2>
+      <div class="field"><label for="tail">Wing tail shape</label><span></span>
+        <select id="tail" style="grid-column:1/-1">
+          <option value="v3">Wings v3 · 119 mm chord, thin tail (current)</option>
+          <option value="wing">Wing v1 · 105 mm chord, blunt tail (older)</option>
+          <option value="cutout">Cutout 0.5 / 0.75 · 124 mm, sharp tail (older)</option>
+          <option value="custom">Custom taper</option>
+        </select></div>
+      <div class="field" id="chordField" hidden><label for="chord">Custom chord</label><output id="chordOut"></output>
+        <input type="range" id="chord" min="90" max="200" step="5" value="150"></div>
+      <div class="field"><label for="barSize">Crossbar length</label><span></span>
+        <select id="barSize" style="grid-column:1/-1">
+          <option value="43">43 in bar · 37 in working</option>
+          <option value="46" selected>46 in bar · 40 in working (your bar)</option>
+          <option value="50">50 in bar · 44 in working</option>
+          <option value="53">53 in bar · 47 in working</option>
+          <option value="58">58 in bar · 52 in working</option>
+          <option value="60">60 in bar · 54 in working</option>
+          <option value="custom">Custom working span</option>
+        </select>
+        <div class="hint">Working space assumes the ratchet and towers take 6 in, as on your 46 in bar. Aftermarket aero bars come in roughly 43 to 60 in.</div></div>
+      <div class="field"><label for="span">Working span (strap anchors)</label><output id="spanOut"></output>
+        <input type="range" id="span" min="800" max="1500" step="2" value="1016">
+        <div class="hint" id="spanHint"></div></div>
+
+      <div class="field"><label for="spread">Bar spread</label><output id="spreadOut"></output>
+        <input type="range" id="spread" min="0.6" max="1.2" step="0.05" value="0.8"></div>
+      <div class="field"><label for="speed">Speed for drag estimate</label><output id="speedOut"></output>
+        <input type="range" id="speed" min="40" max="140" step="5" value="110"></div>
+    </section>
+
+    <section class="group">
+      <h2>Load across the roof</h2>
+      <div class="field"><label for="seps">Separators</label><output id="sepsOut"></output>
+        <input type="range" id="seps" min="0" max="3" step="1" value="1">
+        <div class="hint">Each separator is the clamp from your upload: two mirrored halves over a joint, bolted top and bottom.</div></div>
+      <div id="zones" class="group"></div>
+    </section>
+  </aside>
+
+  <main>
+    <div class="bay" id="bay">
+      <div class="views" role="group" aria-label="Camera views">
+        <button class="chip" data-view="iso" aria-pressed="true">3/4</button>
+        <button class="chip" data-view="front">Front</button>
+        <button class="chip" data-view="side">Side</button>
+        <button class="chip" data-view="top">Top</button>
+      </div>
+      <div class="loading" id="loading">Loading link models…</div>
+      <div class="count" id="count" aria-live="polite"></div>
+      <div class="legend"><span><i style="background:#3d9a63"></i>joint in range</span><span><i style="background:#d39a2c"></i>near wrap limit</span><span><i style="background:#d2453b"></i>over limit</span></div>
+    </div>
+    <div class="readout">
+      <div>
+        <h3>Per zone, both bars</h3>
+        <div class="tablewrap"><table id="zoneTable"></table></div>
+        <div class="facts" id="facts"></div>
+        <div class="sizing">
+          <h3>Kit check across loads</h3>
+          <div class="tablewrap"><table id="kitTable"></table></div>
+          <p>Uses your base chain and spares. For each load the base is split at section ends, then the smallest set of spares is added to each zone that is out of reach.</p>
+        </div>
+        <div class="sizing">
+          <h3>Link length check, same load</h3>
+          <div class="tablewrap"><table id="sizingTable"></table></div>
+          <p>Ignores the section kit. Each row keeps the bar span fixed and recounts how many links lie flat, then checks every zone against its reach and the joint wrap limit. Shorter sections give more joints and tighter wraps; longer ones mean fewer parts but bigger steps at corners.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h3>Front bar cross-section</h3>
+        <canvas id="section" height="220"></canvas>
+        <p>Looking forward from behind the car, true scale. Colored blocks are wing links (alternate shades mark each section, orange outline marks a spare), grey blocks are the rectangular joints that show as links spread to wrap, and dark joints are the keyed couplers between sections. At each separator the chain is split: a coupler is unhooked there and the clamp holds both section ends. Numbers count links from the left anchor; arrows give the estimated clamp force from this bar.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="models.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+/* ---------------- constants (metres unless noted) ---------------- */
+const MM = 0.001;
+const PIN_X = 70, PIN_Z = 15, LINK_YC = 25;        // pin location in every link STL (mm)
+const PIN_ABOVE_BOTTOM = 10 * MM;                  // pin line sits 10 mm above link underside
+const ROOF_Y = 1.60, RAIL_TOP = 1.64, TOWER_H = 0.06;
+const BAR_BOTTOM = RAIL_TOP + TOWER_H;             // underside of the wing crossbar
+const BAR_TOP = BAR_BOTTOM + 0.025;
+const RACK_X = 0.72;                               // middle of the roof along the car
+let ANCHOR = 0.508;                               // strap anchor at each tower (|z|)
+let BAR_HALF = 0.584;
+const STRAP_WLL = 2224;                            // N, typical 1 in ratchet strap
+const PLA = 1.25;                                  // g/cm3
+
+const ITEMS = {
+  kayak:     { label: 'Kayak', unit: '', qtyMax: 1, mass: 23, flat: false },
+  kayakEdge: { label: 'Kayak (on edge)', unit: '', qtyMax: 1, mass: 23, flat: false },
+  canoe:     { label: 'Canoe (hull up)', unit: '', qtyMax: 1, mass: 30, flat: false },
+  skis:      { label: 'Skis', unit: 'pairs', qtyMax: 4, mass: 3.6, flat: true },
+  snowboard: { label: 'Snowboard', unit: 'boards', qtyMax: 2, mass: 3.4, flat: true },
+  surfboard: { label: 'Surfboard', unit: '', qtyMax: 1, mass: 3.0, flat: false },
+  empty:     { label: 'Empty (flat bar)', unit: '', qtyMax: 1, mass: 0, flat: true },
+};
+
+const PRESETS = {
+  'Kayak + skis':          { seps: 1, zones: [['kayak', 1], ['skis', 2]] },
+  'Surfboard + snowboard': { seps: 1, zones: [['surfboard', 1], ['snowboard', 1]] },
+  'Two kayaks':            { seps: 1, zones: [['kayakEdge', 1], ['kayakEdge', 1]], spares: [5, 5, 3, 3, 3, 3] },
+  'Canoe':                 { seps: 0, zones: [['canoe', 1]] },
+  'Skis, 3 zones':         { seps: 2, zones: [['skis', 2], ['skis', 2], ['skis', 2]] },
+  'Bare bars':             { seps: 0, zones: [['empty', 1]] },
+};
+
+const state = {
+  tension: 800, offset: 5, linkType: 'v3', linkLen: 75, theta: 35,
+  tail: 'v3', chord: 150, span: 1016, barIn: 46,
+  kitBase: [5, 5, 5, 5, 3, 2], kitSpares: [3, 3, 2], spread: 0.8, speed: 110,
+  zones: [], preset: 'Kayak + skis',
+};
+function applyPreset(name) {
+  const p = PRESETS[name];
+  state.preset = name;
+  state.zones = p.zones.map(([item, qty]) => ({ item, qty, addons: [] }));
+  $('seps').value = p.seps;
+  // presets that need more than the starter spares bring their own; others use the starter kit
+  state.kitSpares = p.spares ? [...p.spares] : [3, 3, 2];
+  const el = $('kitSpares'); if (el) el.value = state.kitSpares.join(', ');
+  if (p.spares) { const plan = planSpares(buildLayout()); state.zones.forEach((z, i) => z.addons = plan.adds[i]); }
+}
+
+/* ---------------- item shapes ----------------
+   Each item gives a cross-section at a position x along the car (relative to the rack centre):
+   width(x), top(u,x) and bottom(u,x) as heights above the crossbar top, u lateral from item centre. */
+const se = (r, n) => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(r), n)), 1 / n);
+const KAYAK = { L: 3.5, B: 0.62, deck: 0.13, hull: 0.17, color: 0xf2b632, cockpit: true };
+// canoe carried hull-up on its gunwales: 900 mm beam, 380 mm tall (the case from the strap-length study)
+const CANOE = { L: 4.8, B: 0.9, deck: 0.36, hull: 0.02, color: 0x3f8f5a, cockpit: false };
+const kayakHalf = (x, P = KAYAK) => { const r = Math.min(1, Math.abs(2 * x / P.L)); return P.B / 2 * Math.pow(Math.max(0, 1 - Math.pow(r, 2.2)), 0.55); };
+const kayakDeck = (x, P = KAYAK) => { const r = 2 * x / P.L; return P.deck * (0.55 + 0.45 * Math.max(0, 1 - r * r)); };
+const kayakHull = (x, P = KAYAK) => { const r = Math.min(1, Math.abs(2 * x / P.L)); return P.hull * Math.pow(Math.max(0, 1 - r * r), 0.35) + 0.002; };
+const SURF = { L: 2.1, W: 0.54, T: 0.065, xc: 0.05 };
+const surfHalf = x => { const r = (x - SURF.xc) / (SURF.L / 2); if (Math.abs(r) >= 1) return 0; const n = r < 0 ? 1.7 : 3.2; return SURF.W / 2 * Math.pow(1 - Math.pow(Math.abs(r), n), 0.5); };
+const surfThick = x => { const r = (x - SURF.xc) / (SURF.L / 2); return SURF.T * Math.pow(Math.max(0, 1 - r * r), 0.6) + 0.004; };
+const SKI = { L: 1.75, w: 0.095, gap: 0.012, t: 0.016 };
+const BOARD = { L: 1.55, w: 0.26, t: 0.012, gap: 0.02 };
+
+function itemShape(item, qty) {
+  switch (item) {
+    case 'kayak': case 'canoe': {
+      const P = item === 'canoe' ? CANOE : KAYAK;
+      return {
+        width: x => 2 * kayakHalf(x, P),
+        top: (u, x, sit) => { const a = kayakHalf(x, P); if (Math.abs(u) > a) return null; return sit + kayakDeck(x, P) * se(u / a, 2.3); },
+        bottom: (u, x, sit) => { const a = kayakHalf(x, P); if (Math.abs(u) > a) return null; return sit - kayakHull(x, P) * se(u / a, 2.6); },
+      };
+    }
+    case 'kayakEdge': {
+      // kayak tilted onto its side: footprint = deck + hull depth, height = beam
+      const vc = (kayakDeck(0) - kayakHull(0)) / 2;
+      const g = (v, x) => { const d = kayakDeck(x), h = kayakHull(x); if (v > d || v < -h) return null; return v >= 0 ? se(v / d, 2.3) : se(-v / h, 2.6); };
+      return {
+        width: () => kayakDeck(0) + kayakHull(0),
+        top: (w, x, sit) => { const q = g(w + vc, x); return q == null ? null : sit + kayakHalf(x) * q; },
+        bottom: (w, x, sit) => { const q = g(w + vc, x); return q == null ? null : sit - kayakHalf(x) * q; },
+      };
+    }
+    case 'skis': {
+      const W = qty * SKI.w + (qty - 1) * SKI.gap;
+      return { width: () => W, top: u => Math.abs(u) <= W / 2 ? 2 * SKI.t : null, bottom: u => Math.abs(u) <= W / 2 ? 0 : null };
+    }
+    case 'snowboard': {
+      const W = qty * BOARD.w + (qty - 1) * BOARD.gap;
+      return { width: () => W, top: u => Math.abs(u) <= W / 2 ? BOARD.t : null, bottom: u => Math.abs(u) <= W / 2 ? 0 : null };
+    }
+    case 'surfboard': {
+      return {
+        width: x => 2 * surfHalf(x),
+        top: (u, x) => { const a = surfHalf(x); if (a <= 0 || Math.abs(u) > a) return null; const r = u / a; return 0.35 * surfThick(x) * r * r + surfThick(x) * se(r, 3); },
+        bottom: (u, x) => { const a = surfHalf(x); if (a <= 0 || Math.abs(u) > a) return null; const r = u / a; return 0.35 * surfThick(x) * r * r; },
+      };
+    }
+    default: return { width: () => 0, top: () => null, bottom: () => null };
+  }
+}
+// kayak sits with its keel on the bars: "sit" = height of the sheer line above bar top at that x
+function kayakSit(xBar, item = 'kayak') { return kayakHull(xBar, item === 'canoe' ? CANOE : KAYAK); }
+
+/* ---------------- DOM helpers ---------------- */
+function $(id) { return document.getElementById(id); }
+const fmt = (v, d = 0) => Number.isFinite(v) ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '–';
+
+/* ---------------- three.js scene ---------------- */
+const bay = $('bay');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+bay.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 100);
+camera.position.set(-2.5, 2.95, 2.9);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(RACK_X, 1.7, 0);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 0.6; controls.maxDistance = 16;
+
+scene.add(new THREE.HemisphereLight(0xf2f6ff, 0x5a5048, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(-3, 7, 4);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.6); fill.position.set(4, 3, -5); scene.add(fill);
+
+const ground = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.MeshStandardMaterial({ color: 0xbfc6cc, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+function applySceneTheme() {
+  const cs = getComputedStyle(document.documentElement);
+  const bg = new THREE.Color(cs.getPropertyValue('--scene').trim() || '#dfe5ea');
+  scene.background = bg;
+  scene.fog = new THREE.Fog(bg, 9, 22);
+  const dark = bg.getHSL({}).l < 0.4;
+  ground.material.color.set(dark ? 0x2a323b : 0xc9d0d6);
+}
+applySceneTheme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applySceneTheme(); drawSection(); });
+new MutationObserver(() => { applySceneTheme(); drawSection(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ---------- generic car (front of car is -X) ---------- */
+function buildCar() {
+  const g = new THREE.Group();
+  const paint = new THREE.MeshPhysicalMaterial({ color: 0x5d7894, metalness: 0.45, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.2 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0x111820, metalness: 0.2, roughness: 0.08, clearcoat: 1 });
+  const trim = new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.7 });
+  const W = 1.84;
+  const extrude = (pts, depth, bevel) => {
+    const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
+    const geo = new THREE.ExtrudeGeometry(s, { depth: depth - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 16 });
+    geo.translate(0, 0, -(depth - 2 * bevel) / 2);
+    return geo;
+  };
+  const lower = extrude([[-2.3, 0.36], [-2.33, 0.56], [-2.27, 0.8], [-1.95, 0.88], [-1.15, 0.99], [2.15, 1.02], [2.3, 0.92], [2.32, 0.6], [2.28, 0.36]], W, 0.07);
+  const body = new THREE.Mesh(lower, paint); body.castShadow = true; body.receiveShadow = true; g.add(body);
+  // cabin narrows toward the roof (tumblehome)
+  const cabin = extrude([[-1.12, 0.98], [-0.42, 1.55], [1.86, 1.55], [2.18, 1.0]], W - 0.06, 0.05);
+  const pos = cabin.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); const k = 1 - 0.26 * THREE.MathUtils.clamp((y - 0.98) / 0.6, 0, 1); pos.setZ(i, pos.getZ(i) * k); }
+  cabin.computeVertexNormals();
+  const cab = new THREE.Mesh(cabin, glass); cab.castShadow = true; g.add(cab);
+  const roof = extrude([[-0.46, 1.535], [-0.36, 1.6], [1.8, 1.6], [1.9, 1.535]], (W - 0.06) * 0.745, 0.025);
+  const rf = new THREE.Mesh(roof, paint); rf.castShadow = true; rf.receiveShadow = true; g.add(rf);
+  // pillars
+  for (const s of [-1, 1]) for (const [x, w] of [[0.55, 0.1], [1.55, 0.18]]) {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(w, 0.56, 0.02), paint);
+    p.position.set(x, 1.27, s * ((W - 0.06) / 2 * 0.87 + 0.012)); p.rotation.x = s * 0.2; g.add(p);
+  }
+  // wheels
+  const tire = new THREE.CylinderGeometry(0.36, 0.36, 0.25, 40); tire.rotateX(Math.PI / 2);
+  const rim = new THREE.CylinderGeometry(0.22, 0.22, 0.26, 24); rim.rotateX(Math.PI / 2);
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, metalness: 0.8, roughness: 0.3 });
+  for (const x of [-1.42, 1.5]) for (const s of [-1, 1]) {
+    const t = new THREE.Mesh(tire, trim); t.position.set(x, 0.36, s * 0.8); t.castShadow = true; g.add(t);
+    const r = new THREE.Mesh(rim, rimMat); r.position.copy(t.position); g.add(r);
+  }
+  // roof rails
+  const railGeo = new THREE.BoxGeometry(2.0, 0.04, 0.035);
+  for (const s of [-1, 1]) { const r = new THREE.Mesh(railGeo, trim); r.position.set(0.72, ROOF_Y + 0.02, s * 0.585); r.castShadow = true; g.add(r); }
+  return g;
+}
+scene.add(buildCar());
+
+/* ---------- rack objects ---------- */
+const matLink = new THREE.MeshStandardMaterial({ color: 0x2b3036, roughness: 0.55, metalness: 0.1 });
+const matBar = new THREE.MeshStandardMaterial({ color: 0x4a5560, roughness: 0.45, metalness: 0.25 });
+const matClamp = new THREE.MeshStandardMaterial({ color: 0xdd5f1f, roughness: 0.5 });
+const matTower = new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.6 });
+const matBolt = new THREE.MeshStandardMaterial({ color: 0xc9ced3, metalness: 0.9, roughness: 0.25 });
+const rack = new THREE.Group(); scene.add(rack);
+const itemsGroup = new THREE.Group(); scene.add(itemsGroup);
+
+const geos = {};          // loaded STL geometries (mm)
+const props = {};         // derived properties per STL
+let strapInst = null, barInst = null;
+const clampGroup = new THREE.Group(); rack.add(clampGroup);
+const towerGroup = new THREE.Group(); rack.add(towerGroup);
+
+// local link frame (mm) -> world: local x -> world z (along bar), local y -> world x (leading edge to the front), local z -> world y
+const BASIS = new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1);
+const _m = new THREE.Matrix4(), _r = new THREE.Matrix4(), _s = new THREE.Matrix4(), _t = new THREE.Matrix4(), _p = new THREE.Matrix4();
+function linkMatrix(out, xBar, zPin, yPin, angle, sx) {
+  // place link so that its pin (end of local x) sits at world (xBar, yPin, zPin), pointing along "angle" in the z-y plane
+  _p.makeTranslation(-PIN_X * sx, -LINK_YC, -PIN_Z);
+  _s.makeScale(sx, 1, 1);
+  _m.copy(_p).multiply(_s);
+  out.makeScale(MM, MM, MM).multiply(_m);
+  out.premultiply(BASIS);
+  _r.makeRotationX(-angle);
+  out.premultiply(_r);
+  _t.makeTranslation(xBar, yPin, zPin);
+  out.premultiply(_t);
+  return out;
+}
+
+function stlVolume(g) {
+  const p = g.attributes.position; let v = 0;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); v += a.dot(b.cross(c)) / 6; }
+  return Math.abs(v) / 1000; // cm3
+}
+function wingProps(g) {
+  g.computeBoundingBox();
+  const bb = g.boundingBox; const p = g.attributes.position;
+  let zmin = 1e9, zmax = -1e9;
+  for (let i = 0; i < p.count; i++) if (p.getY(i) > bb.max.y - 2) { zmin = Math.min(zmin, p.getZ(i)); zmax = Math.max(zmax, p.getZ(i)); }
+  return { chord: bb.max.y - bb.min.y, thick: bb.max.z - bb.min.z, te: Math.max(0, zmax - zmin), vol: stlVolume(g) };
+}
+
+// procedural wing link for the custom tail: same tongue and pin, NACA-style section with a sharp tail
+function customWing(chord) {
+  const t = 25, n = 40, s = [];
+  for (let i = 0; i <= n; i++) {
+    const x = 1 - Math.cos(i / n * Math.PI / 2 * 2) / 1; // placeholder replaced below
+  }
+  const pts = [];
+  for (let i = 0; i <= n; i++) { const xc = (1 - Math.cos(Math.PI * i / n)) / 2; pts.push(xc); }
+  const yt = xc => 5 * (t / chord) * chord * (0.2969 * Math.sqrt(xc) - 0.126 * xc - 0.3516 * xc * xc + 0.2843 * xc ** 3 - 0.1036 * xc ** 4);
+  const shape = new THREE.Shape();
+  pts.forEach((xc, i) => { const y = -17.5 + xc * chord, z = 17.5 + yt(xc) * 0.87; i ? shape.lineTo(y, z) : shape.moveTo(y, z); });
+  for (let i = pts.length - 1; i >= 0; i--) { const xc = pts[i]; shape.lineTo(-17.5 + xc * chord, 17.5 - yt(xc) * 0.87); }
+  const plate = new THREE.ExtrudeGeometry(shape, { depth: 37, bevelEnabled: false, curveSegments: 4 });
+  // shape is in (link y, link z), extruded along +local x after rotation
+  plate.rotateY(-Math.PI / 2); plate.rotateX(0);
+  // after rotateY(-90°): shape x (link y) -> -z ... remap explicitly instead
+  const p = plate.attributes.position;
+  const arr = new Float32Array(p.count * 3);
+  // rebuild from a fresh extrude so the mapping is explicit
+  const ex = new THREE.ExtrudeGeometry(shape, { depth: 37, bevelEnabled: false, curveSegments: 4 }).toNonIndexed();
+  const q = ex.attributes.position; const out = new Float32Array(q.count * 3);
+  for (let i = 0; i < q.count; i++) { out[i * 3] = q.getZ(i); out[i * 3 + 1] = q.getX(i); out[i * 3 + 2] = q.getY(i); }
+  // flip winding because the axis permutation is a reflection
+  for (let i = 0; i < q.count; i += 3) for (let k = 0; k < 3; k++) { const tmp = out[(i + 1) * 3 + k]; out[(i + 1) * 3 + k] = out[(i + 2) * 3 + k]; out[(i + 2) * 3 + k] = tmp; }
+  const plateG = new THREE.BufferGeometry(); plateG.setAttribute('position', new THREE.BufferAttribute(out, 3));
+  const tongue = new THREE.BoxGeometry(40, 46, 20).toNonIndexed(); tongue.translate(55, 25, 15);
+  const pin = new THREE.CylinderGeometry(3, 3, 52, 16).toNonIndexed(); pin.translate(PIN_X, 25, PIN_Z);
+  const merged = mergeNonIndexed([plateG, tongue, pin]);
+  merged.computeVertexNormals();
+  return merged;
+}
+function mergeNonIndexed(list) {
+  let n = 0; list.forEach(g => n += g.attributes.position.count);
+  const arr = new Float32Array(n * 3); let o = 0;
+  list.forEach(g => { arr.set(g.attributes.position.array, o); o += g.attributes.position.array.length; });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(arr, 3)); return g;
+}
+
+/* ---------- item meshes ---------- */
+function loftMesh(n, m, fn, mat) {
+  // fn(i/n, j/m) -> [x,y,z]; builds a closed tube
+  const pos = [], idx = [];
+  for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) pos.push(...fn(i / n, j / m));
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+    const a = i * m + j, b = i * m + (j + 1) % m, c = (i + 1) * m + j, d = (i + 1) * m + (j + 1) % m;
+    idx.push(a, c, b, b, c, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, mat); mesh.castShadow = true; mesh.receiveShadow = true; return mesh;
+}
+function makeKayak(sit, P = KAYAK) {
+  const grp = new THREE.Group();
+  const mat = new THREE.MeshPhysicalMaterial({ color: P.color, roughness: 0.35, clearcoat: 0.6, side: THREE.DoubleSide });
+  const sheer = sit; // height of sheer above bar top at the bars
+  const hull = loftMesh(80, 56, (s, t) => {
+    const x = (s - 0.5) * P.L; const a = Math.max(0.004, kayakHalf(x, P));
+    const ang = t * Math.PI * 2; const c = Math.cos(ang), sn = Math.sin(ang);
+    const u = a * Math.sign(c) * Math.pow(Math.abs(c), 2 / 2.4);
+    const v = sn >= 0 ? kayakDeck(x, P) * Math.pow(Math.abs(sn), 2 / 2.3) : -kayakHull(x, P) * Math.pow(Math.abs(sn), 2 / 2.6);
+    const rocker = (P.cockpit ? 0.06 : -0.08) * Math.pow(Math.abs(2 * x / P.L), 3);
+    return [x, sheer + v + rocker, u];
+  }, mat);
+  grp.add(hull);
+  if (!P.cockpit) return grp;
+  const coam = new THREE.Mesh(new THREE.TorusGeometry(1, 0.035, 8, 40), new THREE.MeshStandardMaterial({ color: 0x15191d, roughness: 0.6 }));
+  coam.scale.set(0.34, 0.2, 1); coam.rotation.x = Math.PI / 2; coam.position.set(0.02, sheer + kayakDeck(0) - 0.005, 0); grp.add(coam);
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshStandardMaterial({ color: 0x0c0e10 }));
+  hole.scale.set(0.33, 0.19, 1); hole.rotation.x = -Math.PI / 2; hole.position.set(0.02, sheer + kayakDeck(0) - 0.01, 0); grp.add(hole);
+  return grp;
+}
+function makeKayakEdge(A0) {
+  const grp = new THREE.Group();
+  const mat = new THREE.MeshPhysicalMaterial({ color: KAYAK.color, roughness: 0.35, clearcoat: 0.6, side: THREE.DoubleSide });
+  const vc = (kayakDeck(0) - kayakHull(0)) / 2;
+  grp.add(loftMesh(80, 56, (s, t) => {
+    const x = (s - 0.5) * KAYAK.L; const a = Math.max(0.004, kayakHalf(x));
+    const ang = t * Math.PI * 2; const c = Math.cos(ang), sn = Math.sin(ang);
+    const u = a * Math.sign(c) * Math.pow(Math.abs(c), 2 / 2.4);
+    const v = sn >= 0 ? kayakDeck(x) * Math.pow(Math.abs(sn), 2 / 2.3) : -kayakHull(x) * Math.pow(Math.abs(sn), 2 / 2.6);
+    return [x, A0 + u, v - vc];
+  }, mat));
+  return grp;
+}
+function bentBox(L, t, w, tip, tail, mat, flip) {
+  const g = new THREE.BoxGeometry(L, t, w, 60, 1, 1); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i); let dy = 0;
+    if (x > L / 2 - 0.2) dy = tip * ((x - (L / 2 - 0.2)) / 0.2) ** 2;
+    if (x < -L / 2 + 0.12) dy = tail * ((-L / 2 + 0.12 - x) / 0.12) ** 2;
+    p.setY(i, p.getY(i) + (flip ? -dy : dy));
+  }
+  g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; return m;
+}
+function makeSkis(qty) {
+  const grp = new THREE.Group();
+  const cols = [0xf4f6f8, 0x2e6fb0, 0xe8edf1, 0x3b8f6e];
+  const W = qty * SKI.w + (qty - 1) * SKI.gap;
+  const binding = new THREE.MeshStandardMaterial({ color: 0x1d2228, roughness: 0.5 });
+  for (let k = 0; k < qty; k++) {
+    const z = -W / 2 + SKI.w / 2 + k * (SKI.w + SKI.gap);
+    const mat = new THREE.MeshPhysicalMaterial({ color: cols[k % cols.length], roughness: 0.3, clearcoat: 0.7 });
+    const lowerS = bentBox(SKI.L, SKI.t, SKI.w, 0.06, 0.02, mat, true); lowerS.position.set(-0.02, SKI.t / 2, z); grp.add(lowerS);
+    const upperS = bentBox(SKI.L, SKI.t, SKI.w, 0.06, 0.02, mat, false); upperS.position.set(-0.02, SKI.t * 1.5, z); grp.add(upperS);
+    const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.075), binding); b1.position.set(0, 2 * SKI.t + 0.025, z); b1.castShadow = true; grp.add(b1);
+    const b2 = b1.clone(); b2.position.y = -0.025; grp.add(b2);
+  }
+  return grp;
+}
+function makeSnowboards(qty) {
+  const grp = new THREE.Group();
+  const W = qty * BOARD.w + (qty - 1) * BOARD.gap;
+  const binding = new THREE.MeshStandardMaterial({ color: 0x1d2228, roughness: 0.5 });
+  for (let k = 0; k < qty; k++) {
+    const z = -W / 2 + BOARD.w / 2 + k * (BOARD.w + BOARD.gap);
+    const mat = new THREE.MeshPhysicalMaterial({ color: k ? 0x6a4bb3 : 0x2a9d8f, roughness: 0.35, clearcoat: 0.6 });
+    const b = bentBox(BOARD.L, BOARD.t, BOARD.w, 0.05, 0.05, mat, false); b.position.set(0, BOARD.t / 2, z); grp.add(b);
+    for (const x of [-0.27, 0.27]) {
+      const bd = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.2), binding); bd.position.set(x, BOARD.t + 0.06, z); bd.castShadow = true; grp.add(bd);
+    }
+  }
+  return grp;
+}
+function makeSurfboard() {
+  const grp = new THREE.Group();
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0xf5f3ee, roughness: 0.3, clearcoat: 0.9 });
+  const board = loftMesh(90, 48, (s, t) => {
+    const x = SURF.xc + (s - 0.5) * SURF.L * 0.999; const a = Math.max(0.003, surfHalf(x)); const T = surfThick(x);
+    const ang = t * Math.PI * 2; const c = Math.cos(ang), sn = Math.sin(ang);
+    const r = Math.sign(c) * Math.pow(Math.abs(c), 2 / 3);
+    const u = a * r; const bot = 0.35 * T * r * r; const th = T * Math.pow(Math.abs(sn), 2 / 3);
+    const rocker = 0.08 * Math.pow(Math.max(0, -(x - SURF.xc) / (SURF.L / 2)), 2.2) + 0.03 * Math.pow(Math.max(0, (x - SURF.xc) / (SURF.L / 2)), 2);
+    return [x, (sn >= 0 ? bot + th * 0.65 + bot * 0 : bot - th * 0.0) + rocker + (sn >= 0 ? 0 : 0), u];
+  }, mat);
+  grp.add(board);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(SURF.L * 0.8, 0.002, 0.012), new THREE.MeshStandardMaterial({ color: 0x2e6fb0 }));
+  stripe.position.set(SURF.xc, SURF.T * 1.0 + 0.002, 0); grp.add(stripe);
+  const finMat = new THREE.MeshStandardMaterial({ color: 0x22313f, roughness: 0.4 });
+  const finShape = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0.11, 0), new THREE.Vector2(0.02, 0.11)]);
+  const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.006, bevelEnabled: false });
+  const tailX = SURF.xc + SURF.L / 2;
+  for (const [x, z] of [[tailX - 0.2, 0], [tailX - 0.32, 0.13], [tailX - 0.32, -0.13]]) {
+    const f = new THREE.Mesh(finGeo, finMat); f.position.set(x, surfThick(x) * 0.9 + 0.03 * Math.pow((x - SURF.xc) / (SURF.L / 2), 2), z - 0.003); f.castShadow = true; grp.add(f);
+  }
+  return grp;
+}
+
+/* ---------------- solver ----------------
+   Each zone sits between two anchors (tower or separator). The strap chain is a row of joints in the z-y plane.
+   Constraints: link pitch within the pin slot range, wrap one way only up to the joint limit, the other way locked flat,
+   stay on or above the item/bar surface. Strap tension pulls the chain taut. Heights are measured from the bar top. */
+function buildLayout() {
+  const span = 2 * ANCHOR;
+  const req = state.zones.map(z => {
+    if (z.item === 'empty') return { w: 0, need: 0.14 };
+    const sh = itemShape(z.item, z.qty);
+    const w = Math.max(sh.width(state.spread / 2), sh.width(-state.spread / 2), sh.width(0));
+    const h = z.item === 'kayak' ? 0.3 : z.item === 'canoe' ? 0.38 : z.item === 'surfboard' ? 0.07 : 0.04;
+    // room each side for the chain to come down to the bar
+    const m = ['kayak', 'canoe', 'kayakEdge'].includes(z.item) ? 0.05 : z.item === 'surfboard' ? 0.04 : 0.03;
+    return { w, need: w + 2 * m };
+  });
+  const sum = req.reduce((s, r) => s + r.need, 0);
+  const k = span / sum;
+  // The chain is laid flat first (links pushed together at minimum pitch), so a bar holds a fixed number of links.
+  // Separators bolt over a joint, so zone boundaries snap to that joint grid and each zone keeps the links that fit flat in it.
+  const { pmin } = pitchRange();
+  const base = state.kitBase; const nTotal = base.reduce((a, b) => a + b, 0);
+  // separators clamp a section end, so zone splits can only fall on section boundaries.
+  // Try every distinct order of the base sections and keep the one whose boundaries best match the item widths.
+  const nz = state.zones.length;
+  const want = []; let acc = 0; for (let i = 0; i < nz - 1; i++) { acc += req[i].need * k; want.push(acc / pmin); }
+  let best = null;
+  const perms = uniquePerms(base);
+  for (const order of perms) {
+    const cums = []; let c = 0; order.forEach(n => { c += n; cums.push(c); });
+    // choose increasing boundary indices greedily-optimally (small sizes: brute force over combos)
+    const choose = (start, wi) => {
+      if (wi === want.length) return { err: 0, idx: [] };
+      let b = null;
+      for (let j = start; j <= order.length - (want.length - wi) - 1; j++) {
+        const rest = choose(j + 1, wi + 1); if (!rest) continue;
+        const err = Math.abs(cums[j] - want[wi]) + rest.err;
+        if (!b || err < b.err) b = { err, idx: [j, ...rest.idx] };
+      }
+      return b;
+    };
+    const r = choose(0, 0); if (!r) continue;
+    if (!best || r.err < best.err - 1e-9) best = { err: r.err, order, idx: r.idx };
+  }
+  if (!best) best = { order: base, idx: [] };
+  const groups = []; let s0 = 0;
+  [...best.idx, best.order.length - 1].forEach(j => { groups.push(best.order.slice(s0, j + 1)); s0 = j + 1; });
+  while (groups.length < nz) groups.push([]);
+  let prevJ = 0;
+  const out = state.zones.map((z, i) => {
+    const n = groups[i].reduce((a, b) => a + b, 0); const j = prevJ + n;
+    const last = i === nz - 1;
+    const a = -ANCHOR + prevJ * pmin, b = last ? ANCHOR : -ANCHOR + j * pmin;
+    const zone = { a, b, c: (a + b) / 2, itemW: req[i].w, cfg: z, nFlat: n, sections: groups[i] };
+    prevJ = j; return zone;
+  });
+  return { zones: out, fits: sum <= span + 1e-6, need: sum, span, nTotal, order: best.order, flatFit: Math.floor(span / pmin + 1e-6) };
+}
+
+function uniquePerms(arr) {
+  if (arr.length > 8) return [arr];
+  const out = [], seen = new Set(), a = [...arr].sort((x, y) => y - x);
+  const rec = (cur, rest) => {
+    if (!rest.length) { const key = cur.join(','); if (!seen.has(key)) { seen.add(key); out.push(cur); } return; }
+    const used = new Set();
+    rest.forEach((v, i) => { if (used.has(v)) return; used.add(v); rec([...cur, v], [...rest.slice(0, i), ...rest.slice(i + 1)]); });
+  };
+  rec([], a); return out;
+}
+const addSum = z => (z.addons || []).reduce((a, b) => a + b, 0);
+// Smallest set of spare sections that brings every zone within reach (both bars use the same kit).
+function planSpares(lay, spares = state.kitSpares) {
+  const { pmax } = pitchRange();
+  const needs = lay.zones.map(z => {
+    if (z.cfg.item === 'empty') return 0;
+    let L = 0; for (const xb of [-state.spread / 2, state.spread / 2]) L = Math.max(L, makeZoneSolver(z, xb).L);
+    return Math.max(0, Math.ceil(L / pmax - z.nFlat - 1e-6));
+  });
+  const pool = [...spares].sort((a, b) => a - b); const adds = lay.zones.map(() => []); const short = needs.map(() => 0);
+  // biggest need first; for each zone pick the subset with the smallest total that covers it
+  const order = needs.map((n, i) => i).sort((a, b) => needs[b] - needs[a]);
+  for (const zi of order) {
+    const need = needs[zi]; if (!need) continue;
+    let bestSet = null;
+    const n = pool.length;
+    for (let m = 1; m < (1 << n); m++) {
+      let t = 0, set = []; for (let i = 0; i < n; i++) if (m & (1 << i)) { t += pool[i]; set.push(i); }
+      if (t >= need && (!bestSet || t < bestSet.t || (t === bestSet.t && set.length < bestSet.set.length))) bestSet = { t, set };
+    }
+    if (!bestSet) { adds[zi] = [...pool]; short[zi] = need - pool.reduce((a, b) => a + b, 0); pool.length = 0; continue; }
+    adds[zi] = bestSet.set.map(i => pool[i]);
+    bestSet.set.sort((a, b) => b - a).forEach(i => pool.splice(i, 1));
+  }
+  return { adds, needs, short, left: pool };
+}
+function hullLength(a, b, surf) {
+  const pts = [[a, PIN_ABOVE_BOTTOM]];
+  const M = 200; for (let i = 1; i < M; i++) { const z = a + (b - a) * i / M; pts.push([z, surf(z)]); }
+  pts.push([b, PIN_ABOVE_BOTTOM]);
+  const hull = [];
+  for (const p of pts) {
+    while (hull.length >= 2) { const o = hull[hull.length - 2], q = hull[hull.length - 1]; if ((q[0] - o[0]) * (p[1] - o[1]) - (q[1] - o[1]) * (p[0] - o[0]) >= 0) hull.pop(); else break; }
+    hull.push(p);
+  }
+  let L = 0; for (let i = 1; i < hull.length; i++) L += Math.hypot(hull[i][0] - hull[i - 1][0], hull[i][1] - hull[i - 1][1]);
+  return L;
+}
+// Largest kayak (current hull shape scaled up or down) whose strap path fits within N fully extended links
+function largestKayak(width, N) {
+  const { pmax } = pitchRange(); const reach = N * pmax;
+  const fits = sc => {
+    const a = KAYAK.B / 2 * sc, deck = kayakDeck(0) * sc, hull = kayakHull(0) * sc;
+    if (2 * a + 0.04 > width) return false;
+    const surf = z => { const u = z; if (Math.abs(u) > a) return PIN_ABOVE_BOTTOM; return hull + deck * se(u / a, 2.3) + PIN_ABOVE_BOTTOM; };
+    return hullLength(-width / 2, width / 2, surf) <= reach;
+  };
+  let lo = 0, hi = 4;
+  if (!fits(0.05)) return null;
+  for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; fits(m) ? lo = m : hi = m; }
+  return { beam: KAYAK.B * lo, height: (kayakDeck(0) + kayakHull(0)) * lo, byWidth: !fits(Math.min(4, lo * 1.01)) && (KAYAK.B * lo * 1.01 + 0.04 > width) };
+}
+
+const PITCH = { v3: [40, 60.5], v4: [40, 60.5], long: [40, 65], longbolt: [40, 65], wing: [40, 65], cutout: [40, 65] };
+// Joint limits vs pitch. Wings v3: collision sweep of the STL sections (detachable-joint study, 2026-11-22).
+// Wrap (convex) is free to 36° when closed at 40 mm and past 100° from about 45 mm.
+// Ends-up (concave) is locked to ~1° at 40–41 mm, ~6° at 50 mm, ~61° at 60.5 mm: rigid flat only when the strap pulls it closed.
+// Older links use the slider value for wrap and a 1° lock the other way.
+function jointLimits(d) {
+  if (state.linkType === 'v4') {
+    // v4 collision sweep: wrap free to ~78° closed (40 mm), ~118° at 49.5 mm, ~138° at 60.5 mm. Ends-up: ~0° closed, 6° at 50 mm, 64° at 60.5 mm.
+    const p = d / (state.linkLen / 75) / MM;
+    const cv = p <= 40 ? 78 : p <= 49.5 ? 78 + (p - 40) / 9.5 * 40 : 118 + Math.min(1, (p - 49.5) / 11) * 20;
+    return [cv, p <= 41 ? 0.5 : p <= 50 ? 0.5 + (p - 41) / 9 * 5.5 : 6 + Math.min(1, (p - 50) / 10.5) * 58];
+  }
+  if (state.linkType !== 'v3') return [state.theta, 1];
+  const p = d / (state.linkLen / 75) / MM;
+  const cv = p <= 40 ? 36 : p >= 45 ? 100 : 36 + (p - 40) / 5 * 64;
+  const cc = p <= 41 ? 1 : p <= 50 ? 1 + (p - 41) / 9 * 5 : 6 + Math.min(1, (p - 50) / 10.5) * 55;
+  return [cv, cc];
+}
+// fraction of slot travel a joint needs to reach a given wrap angle (degrees)
+function extForBend(deg) {
+  if (state.linkType === 'v4') return 0;
+  if (state.linkType !== 'v3') return Math.min(1, deg / state.theta);
+  return deg <= 36 ? 0 : Math.min(1, (deg - 36) / 64) * (5 / 20.5);
+}
+
+function pitchRange() { const s = state.linkLen / 75; const [a, b] = PITCH[state.linkType] || [40, 65]; return { pmin: a * s * MM, pmax: b * s * MM, s }; }
+
+function makeZoneSolver(zone, xBar) {
+  const cfg = zone.cfg; const sh = itemShape(cfg.item, cfg.qty);
+  const sit = cfg.item === 'kayak' || cfg.item === 'canoe' ? kayakSit(xBar, cfg.item) : cfg.item === 'kayakEdge' ? kayakHalf(xBar) : 0;
+  const surf = zw => { const t = sh.top(zw - zone.c, xBar, sit); return t == null ? PIN_ABOVE_BOTTOM : Math.max(PIN_ABOVE_BOTTOM, t + PIN_ABOVE_BOTTOM); };
+  // taut string length over the item (upper convex hull of the surface)
+  const pts = [[zone.a, PIN_ABOVE_BOTTOM]];
+  const M = 240; for (let i = 1; i < M; i++) { const z = zone.a + (zone.b - zone.a) * i / M; pts.push([z, surf(z)]); }
+  pts.push([zone.b, PIN_ABOVE_BOTTOM]);
+  const hull = [];
+  for (const p of pts) {
+    while (hull.length >= 2) {
+      const o = hull[hull.length - 2], a = hull[hull.length - 1];
+      if ((a[0] - o[0]) * (p[1] - o[1]) - (a[1] - o[1]) * (p[0] - o[0]) >= 0) hull.pop(); else break;
+    }
+    hull.push(p);
+  }
+  let L = 0; for (let i = 1; i < hull.length; i++) L += Math.hypot(hull[i][0] - hull[i - 1][0], hull[i][1] - hull[i - 1][1]);
+  return { zone, xBar, sh, sit, surf, hull, L };
+}
+
+function resample(hull, L, spacing, count) {
+  const out = [{ z: hull[0][0], y: hull[0][1] }];
+  let seg = 0, segPos = 0;
+  for (let k = 1; k <= count; k++) {
+    let target = spacing; let px = out[out.length - 1].z, py = out[out.length - 1].y;
+    // walk along the hull until straight-line distance from previous joint equals spacing
+    let found = false;
+    while (seg < hull.length - 1) {
+      const [x0, y0] = hull[seg], [x1, y1] = hull[seg + 1];
+      const steps = 40;
+      for (let s = 1; s <= steps; s++) {
+        const t = segPos + (1 - segPos) * s / steps;
+        const qx = x0 + (x1 - x0) * t, qy = y0 + (y1 - y0) * t;
+        if (Math.hypot(qx - px, qy - py) >= target) { out.push({ z: qx, y: qy }); segPos = t; found = true; break; }
+      }
+      if (found) break; seg++; segPos = 0;
+    }
+    if (!found) { const last = hull[hull.length - 1]; const prev = out[out.length - 1]; const dx = last[0] - prev.z, dy = last[1] - prev.y; const d = Math.hypot(dx, dy) || 1; out.push({ z: prev.z + dx / d * spacing, y: prev.y + dy / d * spacing }); }
+  }
+  return out;
+}
+
+function initChain(sol, N) {
+  const { pmin, pmax } = pitchRange();
+  sol.N = N; sol.pmin = pmin; sol.pmax = pmax;
+  const avg = sol.L / N;
+  sol.mode = N * pmax < sol.L - 1e-4 ? 'short' : N * pmin > sol.L + 1e-3 ? 'slack' : 'ok';
+  if (sol.mode === 'short') sol.P = resample(sol.hull, sol.L, pmax * 0.999, N);
+  else {
+    // place joints at equal arc spacing (good start), then the solver settles chord lengths
+    const arcs = []; let acc = 0; arcs.push(0);
+    for (let i = 1; i < sol.hull.length; i++) { acc += Math.hypot(sol.hull[i][0] - sol.hull[i - 1][0], sol.hull[i][1] - sol.hull[i - 1][1]); arcs.push(acc); }
+    sol.P = [];
+    for (let k = 0; k <= N; k++) {
+      const s = sol.L * k / N; let i = 1; while (i < arcs.length - 1 && arcs[i] < s) i++;
+      const t = (s - arcs[i - 1]) / Math.max(1e-9, arcs[i] - arcs[i - 1]);
+      sol.P.push({ z: sol.hull[i - 1][0] + (sol.hull[i][0] - sol.hull[i - 1][0]) * t, y: sol.hull[i - 1][1] + (sol.hull[i][1] - sol.hull[i - 1][1]) * t + (sol.mode === 'slack' ? 0.002 * Math.sin(Math.PI * k / N) : 0) });
+    }
+  }
+  sol.target = THREE.MathUtils.clamp(avg, pmin, pmax);
+  sol.iter = 0;
+}
+
+function rotAbout(p, c, ang) { const dz = p.z - c.z, dy = p.y - c.y, cs = Math.cos(ang), sn = Math.sin(ang); p.z = c.z + dz * cs - dy * sn; p.y = c.y + dz * sn + dy * cs; }
+
+function stepChain(sol, iters) {
+  const P = sol.P, N = sol.N; const freeEnd = sol.mode === 'short';
+  const A = { z: sol.zone.a, y: PIN_ABOVE_BOTTOM }, B = { z: sol.zone.b, y: PIN_ABOVE_BOTTOM };
+  const thMax = state.theta * Math.PI / 180, concave = 1.0 * Math.PI / 180;
+  const kt = state.tension <= 0 ? 0 : 0.04 + 0.32 * Math.min(1, state.tension / 600);
+  const g = 0.00025;
+  const isFree = i => i > 0 && (i < N || freeEnd);
+  for (let it = 0; it < iters; it++) {
+    // strap tension straightens the chain; gravity pulls it down
+    for (let i = 1; i <= N; i++) {
+      if (!isFree(i)) continue;
+      if (i < N) { const mz = (P[i - 1].z + P[i + 1].z) / 2, my = (P[i - 1].y + P[i + 1].y) / 2; P[i].z += (mz - P[i].z) * kt; P[i].y += (my - P[i].y) * kt; }
+      else { P[i].z += (B.z - P[i].z) * kt * 0.5; P[i].y += (B.y - P[i].y) * kt * 0.5; }
+      P[i].y -= g;
+    }
+    // pitch: a joint has to extend (pin slides out in its slot) before it can bend.
+    // Flat joints sit closed at pmin under strap tension; a joint at the wrap limit is fully extended at pmax.
+    const bendAt = new Float32Array(N + 1);
+    for (let i = 1; i < N; i++) {
+      const a = P[i - 1], b = P[i], c = P[i + 1];
+      const v1z = b.z - a.z, v1y = b.y - a.y, v2z = c.z - b.z, v2y = c.y - b.y;
+      bendAt[i] = Math.max(0, -Math.atan2(v1z * v2y - v1y * v2z, v1z * v2z + v1y * v2y));
+    }
+    for (let i = 0; i < N; i++) {
+      const a = P[i], b = P[i + 1]; let dz = b.z - a.z, dy = b.y - a.y; const d = Math.hypot(dz, dy) || 1e-9;
+      const ext = extForBend(Math.max(bendAt[i], bendAt[i + 1]) * 180 / Math.PI);
+      const tgt = sol.pmin + (sol.pmax - sol.pmin) * ext;
+      let want = d + (tgt - d) * 0.35; want = THREE.MathUtils.clamp(want, sol.pmin, sol.pmax);
+      const corr = (d - want) / d; const fa = isFree(i), fb = isFree(i + 1);
+      const wa = fa && fb ? 0.5 : fa ? 1 : 0, wb = fa && fb ? 0.5 : fb ? 1 : 0;
+      a.z += dz * corr * wa; a.y += dy * corr * wa; b.z -= dz * corr * wb; b.y -= dy * corr * wb;
+    }
+    // one-way joints
+    for (let i = 1; i < N; i++) {
+      const a = P[i - 1], b = P[i], c = P[i + 1];
+      const v1z = b.z - a.z, v1y = b.y - a.y, v2z = c.z - b.z, v2y = c.y - b.y;
+      const phi = Math.atan2(v1z * v2y - v1y * v2z, v1z * v2z + v1y * v2y);
+      const bend = -phi; // positive = wrapping over (convex)
+      const dj = Math.min(Math.hypot(v1z, v1y), Math.hypot(v2z, v2y)); const [cvL, ccL] = jointLimits(dj);
+      const cl = THREE.MathUtils.clamp(bend, -ccL * Math.PI / 180, cvL * Math.PI / 180);
+      if (Math.abs(bend - cl) < 1e-6) continue;
+      const delta = bend - cl; // reduce bend by delta -> increase phi by delta
+      const fa = isFree(i - 1), fc = isFree(i + 1);
+      if (fa && fc) { rotAbout(c, b, delta / 2); rotAbout(a, b, -delta / 2); }
+      else if (fc) rotAbout(c, b, delta);
+      else if (fa) rotAbout(a, b, -delta);
+      else { b.y += (cl < bend ? -1 : 1) * 0.0005; }
+    }
+    // contact with item and bar
+    for (let i = 1; i <= N; i++) {
+      if (!isFree(i)) continue; const h = sol.surf(P[i].z); if (P[i].y < h) P[i].y = h;
+    }
+    for (let i = 0; i < N; i++) {
+      const a = P[i], b = P[i + 1];
+      let dmax = 0;
+      for (const t of [0.25, 0.5, 0.75]) {
+        const qz = a.z + (b.z - a.z) * t, qy = a.y + (b.y - a.y) * t; const h = sol.surf(qz);
+        if (qy < h) dmax = Math.max(dmax, h - qy);
+      }
+      if (dmax > 0) { const fa = isFree(i), fb = isFree(i + 1); const w = fa && fb ? 1 : 1; if (fa) a.y += dmax * w; if (fb) b.y += dmax * w; }
+    }
+    P[0].z = A.z; P[0].y = A.y; if (!freeEnd) { P[N].z = B.z; P[N].y = B.y; }
+  }
+  sol.iter += iters;
+  if (P.some(p => !Number.isFinite(p.y) || !Number.isFinite(p.z) || Math.abs(p.y) > 2)) initChain(sol, N);
+}
+
+function analyse(sol) {
+  const P = sol.P, N = sol.N, T = state.tension, e = state.offset * MM;
+  const thMax = state.theta;
+  let maxBend = 0, worst = 0; sol.bends = new Array(N + 1).fill(0); sol.lims = new Array(N + 1).fill(0); sol.worstBend = 0; sol.worstLim = thMax;
+  for (let i = 1; i < N; i++) {
+    const a = P[i - 1], b = P[i], c = P[i + 1];
+    const v1z = b.z - a.z, v1y = b.y - a.y, v2z = c.z - b.z, v2y = c.y - b.y;
+    const bend = -Math.atan2(v1z * v2y - v1y * v2z, v1z * v2z + v1y * v2y) * 180 / Math.PI;
+    sol.bends[i] = bend; maxBend = Math.max(maxBend, bend);
+    const lim = jointLimits(Math.min(Math.hypot(v1z, v1y), Math.hypot(v2z, v2y)))[0];
+    sol.lims[i] = lim; if (bend / lim > worst) { worst = bend / lim; sol.worstBend = bend; sol.worstLim = lim; }
+  }
+  sol.ratio = sol.bends.map((b, i) => sol.lims[i] ? b / sol.lims[i] : 0);
+  sol.maxBend = maxBend;
+  const half = sol.zone.itemW / 2; const has = sol.zone.cfg.item !== 'empty' && half > 0;
+  let over = 0, touch = 0;
+  if (has) for (let i = 0; i <= N; i++) { if (Math.abs(P[i].z - sol.zone.c) <= half) { over++; if (P[i].y - sol.surf(P[i].z) < 0.004) touch++; } }
+  sol.contact = over ? touch / over : 0;
+  const aA = Math.atan2(P[1].y - P[0].y, P[1].z - P[0].z);
+  const aB = Math.atan2(P[N - 1].y - P[N].y, P[N].z - P[N - 1].z);
+  let F = 0, Foff = 0;
+  if (has && sol.mode === 'ok') {
+    F = T * (Math.max(0, Math.sin(aA)) + Math.max(0, Math.sin(aB)));
+    if (ITEMS[sol.zone.cfg.item].flat) {
+      const la = Math.max(0.03, sol.zone.c - half - sol.zone.a), lb = Math.max(0.03, sol.zone.b - (sol.zone.c + half));
+      Foff = Math.min(T, T * e * (1 / la + 1 / lb));
+    }
+  }
+  sol.F = F; sol.Foff = Foff;
+  sol.slotOpen = THREE.MathUtils.clamp((sol.L / N - sol.pmin) / (sol.pmax - sol.pmin), -1, 2);
+  sol.reach = sol.L / (N * sol.pmax);
+  let pm = 0; for (let i = 0; i < N; i++) pm += Math.hypot(P[i + 1].z - P[i].z, P[i + 1].y - P[i].y); sol.meanPitch = pm / N;
+  sol.bendOver = worst > 1.015;
+}
+
+/* ---------------- app state for solvers ---------------- */
+let layout = null, solvers = [], dirtyGeom = true, settle = 0;
+
+function autoN(sol) { return Math.max(2, Math.floor(sol.L / pitchRange().pmin + 1e-6)); }
+
+function rebuild() {
+  layout = buildLayout();
+  const xs = [RACK_X - state.spread / 2, RACK_X + state.spread / 2];
+  solvers = [];
+  xs.forEach((xw, bi) => {
+    const xBar = xw - RACK_X;
+    layout.zones.forEach((zone, zi) => {
+      const sol = makeZoneSolver(zone, xBar); sol.bar = bi; sol.zi = zi; sol.xw = xw;
+      initChain(sol, Math.max(2, zone.nFlat + addSum(zone.cfg)));
+      sol.firstIndex = layout.zones.slice(0, zi).reduce((n, z) => n + Math.max(2, z.nFlat + addSum(z.cfg)), 0);
+      // section of every link and whether a coupler (section end) sits at its pin end
+      const secs = [...zone.sections, ...(zone.cfg.addons || [])]; sol.secId = []; sol.coupler = []; sol.spare = [];
+      let sid = layout.zones.slice(0, zi).reduce((n, z) => n + z.sections.length + (z.cfg.addons || []).length, 0);
+      secs.forEach((n, k) => { for (let q = 0; q < n; q++) { sol.secId.push(sid); sol.coupler.push(q === n - 1); sol.spare.push(k >= zone.sections.length); } sid++; });
+      solvers.push(sol);
+    });
+  });
+  buildItems(); buildTowersAndClamps();
+  settle = 90; dirtyGeom = true;
+  renderZoneCards();
+}
+
+/* ---------------- placing meshes ---------------- */
+function buildItems() {
+  itemsGroup.clear();
+  layout.zones.forEach(zone => {
+    const { item, qty } = zone.cfg; let m = null;
+    if (item === 'kayak') m = makeKayak(kayakSit(state.spread / 2));
+    if (item === 'canoe') m = makeKayak(kayakSit(state.spread / 2, 'canoe'), CANOE);
+    if (item === 'kayakEdge') m = makeKayakEdge(kayakHalf(state.spread / 2));
+    if (item === 'skis') m = makeSkis(qty);
+    if (item === 'snowboard') m = makeSnowboards(qty);
+    if (item === 'surfboard') m = makeSurfboard();
+    if (!m) return;
+    m.position.set(RACK_X, BAR_TOP, zone.c);
+    itemsGroup.add(m);
+  });
+}
+
+function buildTowersAndClamps() {
+  towerGroup.clear(); clampGroup.clear();
+  const xs = [RACK_X - state.spread / 2, RACK_X + state.spread / 2];
+  const tg = new THREE.BoxGeometry(0.09, TOWER_H, 0.05);
+  const buckle = new THREE.BoxGeometry(0.07, 0.035, 0.09);
+  xs.forEach(x => {
+    for (const s of [-1, 1]) { const t = new THREE.Mesh(tg, matTower); t.position.set(x, RAIL_TOP + TOWER_H / 2, s * 0.585); t.castShadow = true; towerGroup.add(t); }
+    const bk = new THREE.Mesh(buckle, matClamp); bk.position.set(x, BAR_TOP + 0.018, ANCHOR + 0.045); bk.castShadow = true; towerGroup.add(bk);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 0.03), matTower); cap.position.set(x, BAR_TOP + 0.016, -ANCHOR - 0.02); towerGroup.add(cap);
+  });
+  if (!geos.clamp) return;
+  // separator: two mirrored halves of the uploaded clamp around the joint at each separator.
+  // clamp STL frame: x across the link (mirror plane x=21 is the link centre line), y along the chain (25 mm), z same heights as the links.
+  const seps = layout.zones.slice(0, -1).map(z => z.b);
+  const boltGeo = new THREE.CylinderGeometry(3 * MM, 3 * MM, 0.064, 12); boltGeo.rotateX(Math.PI / 2);
+  xs.forEach(x => seps.forEach(zs => {
+    for (const side of [-1, 1]) {
+      const m = new THREE.Mesh(geos.clamp, matClamp);
+      // clamp mm -> world: along chain (world z) = y-12.5, across (world x) = side*(x-21), up (world y) = z-15 relative to pin
+      const M = new THREE.Matrix4().set(0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1);
+      M.set(side, 0, 0, -21 * side, 0, 0, 1, -PIN_Z, 0, 1, 0, -12.5, 0, 0, 0, 1);
+      M.premultiply(new THREE.Matrix4().makeScale(MM, MM, MM));
+      M.premultiply(new THREE.Matrix4().makeTranslation(x, BAR_TOP + PIN_ABOVE_BOTTOM, zs));
+      m.matrixAutoUpdate = false; m.matrix.copy(M); m.castShadow = true; clampGroup.add(m);
+    }
+    for (const dy of [0.043 - 0.015, -0.0175 - 0.015 + 0.0]) {
+      const b = new THREE.Mesh(boltGeo, matBolt); b.rotation.y = Math.PI / 2; b.position.set(x, BAR_TOP + PIN_ABOVE_BOTTOM + dy, zs); clampGroup.add(b);
+    }
+  }));
+}
+
+function ensureInstances() {
+  const sx = state.linkLen / 75;
+  const strapGeo = geos[state.linkType] || geos.v3 || geos.long;
+  const barGeo = state.tail === 'custom' ? (geos['custom' + state.chord] ||= customWing(state.chord)) : geos[state.tail];
+  if (!strapGeo || !barGeo) return false;
+  if (!strapInst || strapInst.geometry !== strapGeo) {
+    if (strapInst) rack.remove(strapInst);
+    strapInst = new THREE.InstancedMesh(strapGeo, matLink, 400); strapInst.castShadow = true; strapInst.receiveShadow = true;
+    strapInst.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(400 * 3), 3);
+    rack.add(strapInst);
+  }
+  if (!barInst || barInst.geometry !== barGeo) {
+    if (barInst) rack.remove(barInst);
+    barInst = new THREE.InstancedMesh(barGeo, matBar, 120); barInst.castShadow = true; barInst.receiveShadow = true; rack.add(barInst);
+  }
+  // crossbars: wing links pushed together (40 mm pitch) so they lock flat
+  const xs = [RACK_X - state.spread / 2, RACK_X + state.spread / 2];
+  const n = Math.ceil(2 * BAR_HALF / (40 * MM)); let k = 0; const m4 = new THREE.Matrix4();
+  xs.forEach(x => { for (let i = 0; i < n; i++) { const zPin = -BAR_HALF + (i + 1) * 40 * MM; linkMatrix(m4, x, zPin, BAR_BOTTOM + PIN_ABOVE_BOTTOM, 0, 1); barInst.setMatrixAt(k++, m4); } });
+  barInst.count = k; barInst.instanceMatrix.needsUpdate = true;
+  return true;
+}
+
+const C_SPARE = new THREE.Color(2.6, 1.3, 0.55), C_ALT = new THREE.Color(1.9, 1.9, 2.0);
+const C_OK = new THREE.Color(0x3d9a63), C_WARN = new THREE.Color(0xd39a2c), C_BAD = new THREE.Color(0xd2453b), C_BASE = new THREE.Color(0xffffff);
+function updateStrapInstances() {
+  if (!ensureInstances()) return;
+  const sx = state.linkLen / 75; const m4 = new THREE.Matrix4(); let k = 0;
+  const th = state.theta;
+  solvers.forEach(sol => {
+    const P = sol.P;
+    for (let i = 0; i < sol.N; i++) {
+      const a = P[i], b = P[i + 1];
+      const ang = Math.atan2(b.y - a.y, b.z - a.z);
+      linkMatrix(m4, sol.xw, b.z, BAR_TOP + b.y, ang, sx);
+      strapInst.setMatrixAt(k, m4);
+      const bend = Math.max(sol.bends?.[i] || 0, sol.bends?.[i + 1] || 0);
+      const rr = Math.max(sol.ratio?.[i] || 0, sol.ratio?.[i + 1] || 0);
+      let c = rr > 1.015 ? C_BAD : rr > 0.85 ? C_WARN : null;
+      if (sol.mode === 'short' && i === sol.N - 1) c = C_BAD;
+      const col = c ? new THREE.Color(0x2b3036).lerp(c, 0.85).multiplyScalar(5) : sol.spare?.[i] ? C_SPARE : (sol.secId?.[i] % 2 ? C_ALT : C_BASE);
+      strapInst.setColorAt(k, col);
+      k++;
+    }
+  });
+  strapInst.count = k; strapInst.instanceMatrix.needsUpdate = true; if (strapInst.instanceColor) strapInst.instanceColor.needsUpdate = true;
+}
+
+/* ---------------- readouts ---------------- */
+function zoneStatus(f, r) {
+  if (f.mode === 'short' || r.mode === 'short') { const s = f.mode === 'short' ? f : r; const k = Math.ceil(s.L / s.pmax - s.N); return ['bad', `Out of reach: ${k} link${k > 1 ? 's' : ''} short`]; }
+  if (f.mode === 'slack' || r.mode === 'slack') { const s = f.mode === 'slack' ? f : r; const k = s.N - Math.floor(s.L / s.pmin); return ['warn', `Bows up: ${k} extra link${k > 1 ? 's' : ''}`]; }
+  if (f.bendOver || r.bendOver) { const s = f.bendOver ? f : r; return ['warn', `Bridges a corner (${fmt(s.worstBend)}° > ${fmt(s.worstLim)}°)`]; }
+  return ['ok', 'Tight'];
+}
+
+function renderReadout() {
+  if (!solvers.length) return;
+  const nz = layout.zones.length;
+  let rows = `<thead><tr><th>Zone</th><th>Links</th><th>Strap path</th><th>Reach used</th><th>Avg pitch</th><th>Max joint</th><th>Contact</th><th>Clamp force</th><th>Largest kayak here</th><th>Status</th></tr></thead><tbody>`;
+  const T = state.tension;
+  for (let zi = 0; zi < nz; zi++) {
+    const f = solvers[zi], r = solvers[nz + zi]; const cfg = layout.zones[zi].cfg; const it = ITEMS[cfg.item];
+    const [cls, msg] = zoneStatus(f, r);
+    const Fsum = f.F + f.Foff + r.F + r.Foff;
+    const wt = it.mass * (cfg.item === 'skis' || cfg.item === 'snowboard' ? cfg.qty : 1) * 9.81;
+    const slot = Math.max(f.slotOpen, r.slotOpen);
+    rows += `<tr><td><b>${zi + 1}</b> ${it.label}${it.unit ? ` ×${cfg.qty}` : ''}</td>
+      <td class="num">${layout.zones[zi].sections.join('+') || '0'}${(cfg.addons || []).length ? ` <span style="color:var(--accent)">+${cfg.addons.join('+')}</span>` : ''}<br><small style="color:var(--muted)">${f.N} links</small></td>
+      <td class="num">${fmt(Math.max(f.L, r.L) * 1000)} / ${fmt(f.N * f.pmax * 1000)} mm</td>
+      <td class="num">${fmt(Math.max(f.reach, r.reach) * 100)}%</td>
+      <td class="num">${fmt(f.meanPitch * 1000)} mm</td>
+      <td class="num">${fmt(Math.max(f.maxBend, r.maxBend), 1)}°</td>
+      <td class="num">${cfg.item === 'empty' ? '–' : fmt(Math.min(f.contact, r.contact) * 100) + '%'}</td>
+      <td class="num">${cfg.item === 'empty' ? '–' : `${fmt(Fsum)} N${wt ? `<br><small style="color:var(--muted)">${fmt(Fsum / wt, 1)}× item weight</small>` : ''}${(f.Foff + r.Foff) > 0 ? `<br><small style="color:var(--muted)">${fmt(f.Foff + r.Foff)} N from offset</small>` : ''}`}</td>
+      <td class="num">${(() => { const z = layout.zones[zi]; const lk = largestKayak(z.b - z.a, f.N); return lk ? `${fmt(lk.beam * 1000)} × ${fmt(lk.height * 1000)} mm<br><small style="color:var(--muted)">beam × height${lk.byWidth ? ', limited by zone width' : ', limited by reach'}</small>` : 'none'; })()}</td>
+      <td><span class="tag ${cls}">${msg}</span></td></tr>`;
+  }
+  if (!layout.fits) rows += `<tr><td colspan="10"><span class="tag bad">Items need ${fmt(layout.need * 1000)} mm but the bars give ${fmt(layout.span * 1000)} mm between towers. Remove an item or use a narrower load.</span></td></tr>`;
+  if (state.zones.some(z => z.item === 'snowboard') && state.spread / 2 < 0.38) rows += `<tr><td colspan="10"><span class="tag warn">Bar spread puts the bars under the snowboard bindings. Widen to 0.80 m or more.</span></td></tr>`;
+  $('zoneTable').innerHTML = rows + '</tbody>';
+
+  // global facts
+  const totalLinks = solvers.reduce((s, x) => s + x.N, 0);
+  const pS = props[state.linkType] || {}; const sx = state.linkLen / 75;
+  const mass = totalLinks * (pS.vol || 40) * sx * PLA / 1000;
+  const pinD = state.linkType === 'v3' || state.linkType === 'v4' ? 5 : 6; const pinTau = T / (2 * Math.PI * (pinD / 2) ** 2); // double shear, MPa
+  const bearing = T / (2 * 5 * pinD);      // two 5 mm ears on a 6 mm pin, MPa
+  const isBolt = state.linkType === 'longbolt';
+  const bp = state.tail === 'custom' ? { chord: state.chord, thick: 25, te: 1 } : props[state.tail] || { chord: 105, thick: 25, te: 5 };
+  const V = state.speed / 3.6; const Re = V * bp.chord * MM / 1.5e-5; const Cf = 0.074 / Math.pow(Re, 0.2); const tau = bp.thick / bp.chord;
+  const cdFore = 2 * Cf * (1 + 2 * tau + 60 * tau ** 4) / tau;
+  const cdBase = (bp.te / bp.thick) * 0.135 / Math.sqrt(cdFore);
+  const Cd = cdFore + cdBase + 0.06; // +0.06 for joint gaps
+  const drag = 2 * 0.5 * 1.2 * V * V * Cd * bp.thick * MM * (2 * BAR_HALF);
+  const roundDrag = 2 * 0.5 * 1.2 * V * V * 1.2 * 0.03 * (2 * BAR_HALF);
+  const { pmin: p0, pmax: p1 } = pitchRange();
+  const lkBar = largestKayak(2 * ANCHOR, layout.nTotal);
+  const perBar = solvers.filter(x => x.bar === 0).reduce((n, x) => n + x.N, 0);
+  const addOn = perBar - layout.nTotal;
+  const nSec = layout.zones.reduce((n, z) => n + z.sections.length + (z.cfg.addons || []).length, 0);
+  $('count').innerHTML = `<b>${perBar}<small>links per bar</small></b>
+    <span class="split">${layout.zones.map((z, i) => `Z${i + 1}: ${z.sections.join('+') || '–'}${(z.cfg.addons || []).length ? ' +' + z.cfg.addons.join('+') : ''}`).join(' · ')}</span>
+    <span>${nSec} sections, ${perBar - 1} joints of which ${nSec - 1} are keyed couplers. Base chain ${layout.nTotal} links${addOn > 0 ? `, plus ${addOn} from spares` : ''}. The count stays fixed in use; joints open up to wrap.</span>`;
+  renderKitCheck();
+  renderSizing();
+  const anyExt = state.zones.some(z => (z.addons || []).length > 0);
+  $('facts').innerHTML = [
+    ['Base chain, per bar', `${layout.nTotal} links`, `${layout.order.length} sections, ${layout.order.length - 1} couplers. ${layout.flatFit} lie flat across ${fmt(2 * ANCHOR * 1000)} mm; fully extended the base reaches ${fmt(layout.nTotal * p1 * 1000)} mm`],
+    ['Largest kayak, no separators', lkBar ? `${fmt(lkBar.beam * 1000)} × ${fmt(lkBar.height * 1000)} mm` : '–', `beam × height with the whole chain over one hull${anyExt ? '' : ' (no extension links)'}`],
+    (() => { const short = solvers.filter(x => x.bar === 0 && x.mode === 'short').map(x => x.zi + 1);
+      const used = state.zones.flatMap(z => z.addons || []);
+      if (short.length) return ['Spare sections', 'Needed', `Zone ${short.join(', ')} is out of reach. Try "Fit spares to this load", or narrow the load`];
+      if (used.length) return ['Spare sections', used.join(' + '), `${used.reduce((a, b) => a + b, 0)} links per bar clipped in at section couplers. Store them in the car when the bar is empty`];
+      return ['Spare sections', 'None needed', 'The base chain reaches every zone']; })(),
+    ['Strap tension', `${fmt(T)} N`, `${fmt(T * 0.2248)} lbf · ${fmt(T / STRAP_WLL * 100)}% of a typical 1 in strap rating`],
+    ['Load through each joint', `${fmt(T)} N`, isBolt ? `M6 bolt shear ${fmt(pinTau, 1)} MPa (steel, far below its limit)` : `${pinD} mm pin shear ${fmt(pinTau, 1)} MPa (printed pins ~20–30 MPa)`],
+    ['Ear bearing at the slot', `${fmt(bearing, 1)} MPa`, `Two 5 mm ears on a ${pinD} mm pin. Printed PLA/PETG bears roughly 30–50 MPa`],
+    ['Strap links in use', `${totalLinks}`, `${fmt(mass, 2)} kg printed in PLA (volume from STL)`],
+    ['Crossbar drag, 2 bars', `${fmt(drag)} N`, `at ${state.speed} km/h · Cd ≈ ${fmt(Cd, 2)} on 25 mm frontal height · a 30 mm round bar would be ≈ ${fmt(roundDrag)} N`],
+    ['Wing tail', `${fmt(bp.chord)} mm chord`, `trailing edge ${fmt(bp.te, 1)} mm thick${state.tail === 'custom' ? ' (procedural)' : ' (measured from STL)'}`],
+  ].map(([a, b, c]) => `<div class="fact"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+  drawSection();
+}
+
+/* ---------------- kit check ---------------- */
+const KIT_CASES = [
+  ['Kayak + skis', [['kayak', 1], ['skis', 2]]], ['Kayak alone', [['kayak', 1]]], ['Canoe', [['canoe', 1]]],
+  ['Two kayaks on edge', [['kayakEdge', 1], ['kayakEdge', 1]]], ['Two kayaks flat', [['kayak', 1], ['kayak', 1]]], ['Surfboard + snowboard', [['surfboard', 1], ['snowboard', 1]]],
+  ['Skis, 3 zones', [['skis', 2], ['skis', 2], ['skis', 2]]],
+];
+function renderKitCheck() {
+  const keep = state.zones;
+  let html = '<thead><tr><th>Load</th><th>Base split</th><th>Spares needed</th><th>Result</th></tr></thead><tbody>';
+  for (const [name, zs] of KIT_CASES) {
+    state.zones = zs.map(([item, qty]) => ({ item, qty, addons: [] }));
+    const lay = buildLayout(); const plan = planSpares(lay);
+    const short = plan.short.reduce((a, b) => a + b, 0); const used = plan.adds.flat();
+    const widthBad = !lay.fits;
+    const res = short ? ['bad', `${short} link${short > 1 ? 's' : ''} short with all spares`] : widthBad ? ['warn', 'reaches, but items are wider than the bar'] : used.length ? ['ok', 'fits with spares'] : ['ok', 'base chain fits'];
+    html += `<tr><td>${name}</td><td class="num">${lay.zones.map(z => z.sections.join('+')).join(' | ')}</td><td class="num">${plan.adds.map(a => a.length ? a.join('+') : '–').join(' | ')}</td><td><span class="tag ${res[0]}">${res[1]}</span></td></tr>`;
+  }
+  state.zones = keep;
+  $('kitTable').innerHTML = html + '</tbody>';
+}
+
+/* ---------------- link length check ----------------
+   Fast estimate without the full solve: recount flat links for each length, then for each zone compare the taut
+   strap path with full extension, and walk the path at max pitch to estimate the worst joint bend. */
+function zoneQuick(zoneW, item, qty, nFlat, ext, pmin, pmax) {
+  const zone = { a: -zoneW / 2, b: zoneW / 2, c: 0, cfg: { item, qty } };
+  const sol = makeZoneSolver(zone, state.spread / 2);
+  const N = nFlat + ext;
+  if (sol.L > N * pmax + 1e-4) return { cls: 'bad', txt: `${Math.ceil(sol.L / pmax - N)} short`, N };
+  const pts = resample(sol.hull, sol.L, Math.min(pmax, sol.L / N * 1.0), N);
+  let mb = 0, worst = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+    const v1z = b.z - a.z, v1y = b.y - a.y, v2z = c.z - b.z, v2y = c.y - b.y;
+    const bd = Math.abs(Math.atan2(v1z * v2y - v1y * v2z, v1z * v2z + v1y * v2y)) * 180 / Math.PI;
+    const lim = jointLimits(Math.min(Math.hypot(v1z, v1y), Math.hypot(v2z, v2y)))[0];
+    if (bd / lim > worst) { worst = bd / lim; mb = bd; }
+  }
+  const reach = sol.L / (N * pmax);
+  if (worst > 1.015) return { cls: 'warn', txt: `bridges (${fmt(mb)}°)`, N };
+  return { cls: 'ok', txt: `${fmt(reach * 100)}% reach`, N };
+}
+function renderSizing() {
+  const keep = state.linkLen; const lens = [...new Set([50, 60, 75, 90, 105, keep])].sort((a, b) => a - b);
+  let html = `<thead><tr><th>Link length</th><th>Flat per bar</th>${layout.zones.map((z, i) => `<th>Zone ${i + 1} · ${ITEMS[z.cfg.item].label.split(' ')[0]}</th>`).join('')}<th>Parts, 2 bars</th></tr></thead><tbody>`;
+  const keepKit = state.kitBase;
+  for (const L of lens) {
+    state.linkLen = L; const { pmin, pmax } = pitchRange();
+    state.kitBase = Array(Math.floor(state.span / (pmin / MM) + 1e-6)).fill(1);
+    const lay = buildLayout();
+    const cells = lay.zones.map(z => z.cfg.item === 'empty' ? { cls: 'ok', txt: 'flat', N: z.nFlat } : zoneQuick(z.b - z.a, z.cfg.item, z.cfg.qty, z.nFlat, addSum(z.cfg), pmin, pmax));
+    const total = cells.reduce((n, c) => n + c.N, 0);
+    html += `<tr class="${L === keep ? 'current' : ''}"><td class="num">${L} mm${L === keep ? ' (now)' : ''}</td><td class="num">${lay.nTotal}</td>${cells.map(c => `<td><span class="tag ${c.cls}">${c.N} · ${c.txt}</span></td>`).join('')}<td class="num">${2 * total}</td></tr>`;
+  }
+  state.linkLen = keep; state.kitBase = keepKit;
+  $('sizingTable').innerHTML = html + '</tbody>';
+}
+
+/* ---------------- 2D section ---------------- */
+function drawSection() {
+  const cv = $('section'); if (!cv || !solvers.length) return;
+  const cs = getComputedStyle(document.documentElement);
+  const col = n => cs.getPropertyValue(n).trim();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = cv.clientWidth || 400; const H = Math.round(Math.min(260, Math.max(170, W * 0.42)));
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const nz = layout.zones.length; const front = solvers.slice(0, nz);
+  let ymax = 0.12; front.forEach(s => s.P.forEach(p => ymax = Math.max(ymax, p.y + 0.09)));
+  const pad = 14; const zr = BAR_HALF + 0.03;
+  const sc = Math.min((W - 2 * pad) / (2 * zr), (H - 34) / (ymax + 0.05));
+  // looking forward from behind: world +z is to the left side of the car... keep +z to the right for readability
+  const X = z => W / 2 + z * sc, Y = y => H - 22 - (y + 0.03) * sc;
+  // bar
+  g.fillStyle = col('--muted'); g.globalAlpha = 0.35; g.fillRect(X(-BAR_HALF), Y(0), 2 * BAR_HALF * sc, 0.025 * sc); g.globalAlpha = 1;
+  g.fillStyle = col('--ink'); g.fillRect(X(-0.585) - 0.025 * sc, Y(-0.025), 0.05 * sc, 0.03 * sc); g.fillRect(X(0.585) - 0.025 * sc, Y(-0.025), 0.05 * sc, 0.03 * sc);
+  // items
+  front.forEach(sol => {
+    const { sh, zone } = sol; if (zone.cfg.item === 'empty') return;
+    const half = zone.itemW / 2 + 0.002; const top = [], bot = [];
+    for (let i = 0; i <= 120; i++) { const u = -half + 2 * half * i / 120; const t = sh.top(u, sol.xBar, sol.sit), b = sh.bottom(u, sol.xBar, sol.sit); if (t != null) { top.push([zone.c + u, t]); bot.push([zone.c + u, b]); } }
+    if (!top.length) return;
+    g.beginPath(); top.forEach(([z, y], i) => i ? g.lineTo(X(z), Y(y)) : g.moveTo(X(z), Y(y))); bot.reverse().forEach(([z, y]) => g.lineTo(X(z), Y(y))); g.closePath();
+    g.fillStyle = col('--accent'); g.globalAlpha = 0.18; g.fill(); g.globalAlpha = 1; g.strokeStyle = col('--accent'); g.lineWidth = 1; g.stroke();
+  });
+  // links
+  front.forEach(sol => {
+    const P = sol.P;
+    for (let i = 0; i < sol.N; i++) {
+      const a = P[i], b = P[i + 1]; const dz = b.z - a.z, dy = b.y - a.y; const d = Math.hypot(dz, dy) || 1; const nz_ = -dy / d, ny = dz / d;
+      const e = 0.004; const az = a.z - dz / d * e, ay = a.y - dy / d * e, bz = b.z + dz / d * e, by = b.y + dy / d * e;
+      // link frame: pin at node i+1, link body runs back from it. Wing plate = first 37 mm, rectangular joint (tongue) = 37..75 mm
+      const sxl = state.linkLen / 75 * MM; const ux = dz / d, uy = dy / d;
+      const at = (x, h) => [X(b.z + ux * (x - PIN_X) * sxl + nz_ * h), Y(b.y + uy * (x - PIN_X) * sxl + ny * h)];
+      const quad = (x0, x1, lo, hi) => { g.beginPath(); [[x0, lo], [x1, lo], [x1, hi], [x0, hi]].forEach(([x, h], k) => { const [px, py] = at(x, h); k ? g.lineTo(px, py) : g.moveTo(px, py); }); g.closePath(); };
+      const bend = Math.max(sol.bends?.[i] || 0, sol.bends?.[i + 1] || 0);
+      quad(37, 75, -0.007, 0.007); g.fillStyle = sol.coupler?.[i] && i < sol.N - 1 ? col('--ink') : col('--muted'); g.globalAlpha = 0.9; g.fill(); g.globalAlpha = 1;
+      quad(0, 37, -0.010, 0.015);
+      const rr = Math.max(sol.ratio?.[i] || 0, sol.ratio?.[i + 1] || 0);
+      g.fillStyle = rr > 1.015 || (sol.mode === 'short' && i === sol.N - 1) ? col('--bad') : rr > 0.85 ? col('--warn') : col('--ok');
+      g.globalAlpha = sol.secId?.[i] % 2 ? 0.6 : 0.95; g.fill(); g.globalAlpha = 1;
+      if (sol.spare?.[i]) { g.strokeStyle = col('--accent'); g.lineWidth = 1.6; } else { g.strokeStyle = col('--panel'); g.lineWidth = 0.6; } g.stroke();
+      const num = sol.firstIndex + i + 1;
+      if (num === 1 || num % 5 === 0) { const [tx, ty] = at(18, 0.03); g.fillStyle = col('--ink'); g.font = `500 9.5px ${cs.getPropertyValue('--font-data')}`; g.textAlign = 'center'; g.fillText(num, tx, ty); }
+    }
+    g.fillStyle = col('--ink');
+    P.forEach(p => { g.beginPath(); g.arc(X(p.z), Y(p.y), Math.max(1, 0.003 * sc), 0, Math.PI * 2); g.fill(); });
+    if (sol.mode === 'short') { const p = P[sol.N]; g.strokeStyle = col('--bad'); g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(p.z), Y(p.y)); g.lineTo(X(sol.zone.b), Y(PIN_ABOVE_BOTTOM)); g.stroke(); g.setLineDash([]); }
+    // clamp force arrow
+    const F = sol.F + sol.Foff;
+    if (sol.zone.cfg.item !== 'empty') {
+      const yTop = Math.max(...P.map(p => p.y)) + 0.075; const xz = X(sol.zone.c);
+      g.fillStyle = col('--ink'); g.font = `500 11px ${cs.getPropertyValue('--font-data')}`; g.textAlign = 'center';
+      g.fillText(`↓ ${fmt(F)} N`, xz, Math.max(12, Y(yTop)));
+    }
+  });
+  // anchors / separators
+  layout.zones.forEach((z, i) => {
+    for (const zz of (i === 0 ? [z.a, z.b] : [z.b])) {
+      const isSep = zz > -ANCHOR + 1e-6 && zz < ANCHOR - 1e-6;
+      g.fillStyle = isSep ? col('--accent') : col('--ink');
+      g.fillRect(X(zz) - 0.0125 * sc, Y(0.045), 0.025 * sc, 0.075 * sc);
+      if (isSep) { g.fillStyle = col('--accent'); g.font = `500 9.5px ${cs.getPropertyValue('--font-data')}`; g.textAlign = 'center'; g.fillText('split', X(zz), Y(-0.045)); }
+    }
+  });
+  g.fillStyle = col('--muted'); g.font = `400 10.5px ${cs.getPropertyValue('--font-body')}`; g.textAlign = 'left';
+  g.fillText(`${fmt(2 * ANCHOR * 1000)} mm between strap anchors`, pad, H - 6);
+}
+
+/* ---------------- controls ---------------- */
+function renderPresets() {
+  $('presets').innerHTML = Object.keys(PRESETS).map(n => `<button class="chip" data-preset="${n}" aria-pressed="${n === state.preset}">${n}</button>`).join('');
+}
+function sparesLeft() {
+  const pool = [...state.kitSpares];
+  state.zones.forEach(z => (z.addons || []).forEach(n => { const i = pool.indexOf(n); if (i >= 0) pool.splice(i, 1); }));
+  return pool;
+}
+function renderZoneCards() {
+  const nz = layout ? layout.zones.length : state.zones.length;
+  $('zones').innerHTML = state.zones.map((z, i) => {
+    const it = ITEMS[z.item];
+    const f = solvers[i], r = solvers[nz + i];
+    const st = f && r ? zoneStatus(f, r) : ['ok', ''];
+    return `<div class="zone" data-zone="${i}">
+      <div class="zone-head"><b>Zone ${i + 1}</b><span class="tag ${st[0]}">${st[1]}</span></div>
+      <select id="zone-item-${i}" data-k="item" aria-label="Item in zone ${i + 1}">${Object.entries(ITEMS).map(([k, v]) => `<option value="${k}" ${k === z.item ? 'selected' : ''}>${v.label}</option>`).join('')}</select>
+      ${it.qtyMax > 1 ? `<div class="row"><span>${it.unit[0].toUpperCase() + it.unit.slice(1)}</span><div class="stepper"><button data-k="qty" data-d="-1" aria-label="Fewer">−</button><output>${z.qty}</output><button data-k="qty" data-d="1" aria-label="More">+</button></div></div>` : ''}
+      <div class="row"><span>Base sections here</span><b style="font-family:var(--font-data);font-size:12.5px">${layout ? (layout.zones[i].sections.join(' · ') || 'none') + ` = ${layout.zones[i].nFlat}` : '–'}</b></div>
+      <div class="row" style="flex-wrap:wrap"><span>Spares clipped on</span>
+        ${(z.addons || []).map((n, k) => `<button class="chip" data-k="rmspare" data-i="${k}" aria-label="Remove ${n}-link spare">${n} ×</button>`).join('')}
+        ${[...new Set(sparesLeft())].sort((a, b) => b - a).map(n => `<button class="chip" data-k="addspare" data-n="${n}" aria-label="Add a ${n}-link spare">+${n}</button>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+function syncOutputs() {
+  $('tensionOut').textContent = `${fmt(state.tension)} N`;
+  $('offsetOut').textContent = `${fmt(state.offset, 1)} mm`;
+  $('linkLenOut').textContent = `${state.linkLen} mm`;
+  const { pmin, pmax } = pitchRange();
+  $('pitchHint').textContent = `Pitch ${fmt(pmin * 1000)}–${fmt(pmax * 1000, 1)} mm as the pin slides in its slot. Measured at 75 mm: Wings v3 40–60.5 mm (5 mm pin, 28 mm slot), older links 40–65 mm.`;
+  const v3 = state.linkType === 'v3' || state.linkType === 'v4';
+  $('theta').disabled = v3;
+  $('thetaOut').textContent = v3 ? 'measured' : `${state.theta}°`;
+  $('thetaHint').textContent = state.linkType === 'v4' ? 'Wings v4 uses the collision sweep of its STL: wrap free to ~78° closed, ~118° at 49.5 mm and ~138° fully open; ends-up bend locked near 0° closed, 6° at 50 mm, 64° fully open. These are geometric limits, so the strap pulled tight will bend less.' : v3 ? 'Wings v3 uses the collision sweep of its STL: wrap free to 36° closed and past 100° once a joint opens to ~45 mm; ends-up bend locked near 1° closed, 6° at 50 mm, 61° fully open.' : 'Estimate for the older links. The reverse direction is locked flat.';
+  $('chordOut').textContent = `${state.chord} mm`;
+  $('spanOut').textContent = `${fmt(state.span)} mm · ${fmt(state.span / 25.4, 1)} in`;
+  $('spanHint').textContent = `${Math.floor(state.span / (pitchRange().pmin / MM) + 1e-6)} links lie flat across this span at ${fmt(pitchRange().pmin / MM)} mm pitch.`;
+  const nb = state.kitBase.reduce((a, b) => a + b, 0), fitFlat = Math.floor(state.span / (pitchRange().pmin / MM) + 1e-6);
+  $('kitBaseOut').textContent = `${nb} links`;
+  $('kitSparesOut').textContent = `${state.kitSpares.reduce((a, b) => a + b, 0)} links`;
+  $('kitBaseHint').textContent = nb > fitFlat ? `Too long: ${fitFlat} links lie flat across ${fmt(state.span)} mm, so ${nb - fitFlat} won't fit on an empty bar.` : nb < fitFlat ? `${fitFlat - nb} link${fitFlat - nb > 1 ? 's' : ''} shorter than the bar holds flat; the strap covers the gap at the ratchet end.` : `Exactly fills the ${fmt(state.span)} mm span when laid flat.`;
+  $('spreadOut').textContent = `${fmt(state.spread, 2)} m`;
+  $('speedOut').textContent = `${state.speed} km/h`;
+  $('sepsOut').textContent = `${$('seps').value}`;
+  $('chordField').hidden = state.tail !== 'custom';
+}
+
+function bindRange(id, key, cb, structural) {
+  $(id).addEventListener('input', e => { state[key] = +e.target.value; syncOutputs(); structural ? rebuild() : softUpdate(); });
+}
+function softUpdate() {
+  // parameter change that keeps the chain topology: re-settle from the current shape
+  solvers.forEach(s => { s.iter = 0; });
+  settle = 60;
+}
+bindRange('tension', 'tension', null, false);
+bindRange('offset', 'offset', null, false);
+bindRange('theta', 'theta', null, false);
+bindRange('linkLen', 'linkLen', null, true);
+bindRange('spread', 'spread', null, true);
+function setSpan(mm, barIn) {
+  state.span = mm; ANCHOR = mm / 2000;
+  BAR_HALF = barIn ? barIn * 25.4 / 2000 : ANCHOR + 0.076;
+  $('span').value = mm; syncOutputs(); rebuild();
+}
+$('span').addEventListener('input', e => { $('barSize').value = 'custom'; state.barIn = null; setSpan(+e.target.value, null); });
+$('barSize').addEventListener('change', e => {
+  if (e.target.value === 'custom') return;
+  const bar = +e.target.value; state.barIn = bar;
+  const mm = Math.round((bar - 6) * 25.4);
+  // keep the base kit filling the bar flat: drop or add 5s (then a 3) to match the new flat count
+  const fit = Math.floor(mm / (pitchRange().pmin / MM) + 1e-6);
+  // mostly 5s, with the remainder as 3s and 2s so separators have finer split points
+  const tail = { 0: [3, 2], 1: [3, 3], 2: [5, 2], 3: [3, 5], 4: [2, 2, 5] }[fit % 5];
+  const kit = []; let n = fit - tail.reduce((a, b) => a + b, 0); while (n >= 5) { kit.push(5); n -= 5; } kit.push(...tail);
+  state.kitBase = kit; $('kitBase').value = kit.join(', '); state.zones.forEach(z => z.addons = []);
+  setSpan(mm, bar);
+});
+const parseKit = v => v.split(/[^0-9]+/).map(Number).filter(n => n >= 1 && n <= 12).slice(0, 14);
+$('kitBase').addEventListener('change', e => { const k = parseKit(e.target.value); if (k.length) state.kitBase = k; e.target.value = state.kitBase.join(', '); state.zones.forEach(z => z.addons = []); syncOutputs(); rebuild(); });
+$('kitSpares').addEventListener('change', e => { state.kitSpares = parseKit(e.target.value); e.target.value = state.kitSpares.join(', '); state.zones.forEach(z => z.addons = []); syncOutputs(); rebuild(); });
+$('fitSpares').addEventListener('click', () => { const plan = planSpares(buildLayout()); state.zones.forEach((z, i) => z.addons = plan.adds[i]); rebuild(); });
+bindRange('speed', 'speed', null, false);
+$('chord').addEventListener('input', e => { state.chord = +e.target.value; syncOutputs(); ensureInstances(); renderReadout(); });
+$('linkType').addEventListener('change', e => { state.linkType = e.target.value; syncOutputs(); rebuild(); });
+$('tail').addEventListener('change', e => { state.tail = e.target.value; syncOutputs(); ensureInstances(); renderReadout(); });
+$('seps').addEventListener('input', e => {
+  const n = +e.target.value + 1; state.preset = null;
+  while (state.zones.length < n) state.zones.push({ item: 'empty', qty: 1, addons: [] });
+  state.zones.length = n; syncOutputs(); renderPresets(); rebuild();
+});
+$('presets').addEventListener('click', e => {
+  const b = e.target.closest('[data-preset]'); if (!b) return;
+  applyPreset(b.dataset.preset); renderPresets(); syncOutputs(); rebuild();
+});
+$('zones').addEventListener('change', e => {
+  const card = e.target.closest('[data-zone]'); if (!card) return; const z = state.zones[+card.dataset.zone];
+  if (e.target.dataset.k === 'item') { z.item = e.target.value; z.qty = Math.min(z.qty, ITEMS[z.item].qtyMax); if (z.item === 'skis' && z.qty < 2) z.qty = 2; z.auto = true; }
+  if (e.target.dataset.k === 'auto') z.auto = e.target.checked;
+  state.preset = null; renderPresets(); rebuild();
+});
+$('zones').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return; const card = b.closest('[data-zone]'); const zi = +card.dataset.zone; const z = state.zones[zi];
+  const d = +b.dataset.d;
+  if (b.dataset.k === 'qty') z.qty = THREE.MathUtils.clamp(z.qty + d, 1, ITEMS[z.item].qtyMax);
+  z.addons ||= [];
+  if (b.dataset.k === 'addspare' && sparesLeft().includes(+b.dataset.n)) z.addons.push(+b.dataset.n);
+  if (b.dataset.k === 'rmspare') z.addons.splice(+b.dataset.i, 1);
+  state.preset = null; renderPresets(); rebuild();
+});
+
+/* ---------------- camera views ---------------- */
+const VIEWS = {
+  iso:   { pos: [-2.5, 2.95, 2.9], tgt: [RACK_X, 1.7, 0] },
+  front: { pos: [-2.3, 2.5, 0.0], tgt: [RACK_X, 1.85, 0] },
+  side:  { pos: [RACK_X, 2.1, 5.2], tgt: [RACK_X, 1.6, 0] },
+  top:   { pos: [RACK_X + 0.001, 6.0, 0.0], tgt: [RACK_X, 1.7, 0] },
+};
+let camAnim = null;
+document.querySelector('.views').addEventListener('click', e => {
+  const b = e.target.closest('[data-view]'); if (!b) return;
+  document.querySelectorAll('.views .chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+  const v = VIEWS[b.dataset.view];
+  camAnim = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...v.pos), t1: new THREE.Vector3(...v.tgt) };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) camAnim.t = 0.999;
+});
+
+/* ---------------- loop ---------------- */
+function resize() {
+  const r = bay.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
+  drawSection();
+}
+new ResizeObserver(resize).observe(bay);
+
+let lastReadout = 0;
+function frame(t) {
+  requestAnimationFrame(frame);
+  if (camAnim) {
+    camAnim.t = Math.min(1, camAnim.t + 0.04); const k = 1 - Math.pow(1 - camAnim.t, 3);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, k); controls.target.lerpVectors(camAnim.t0, camAnim.t1, k);
+    if (camAnim.t >= 1) camAnim = null;
+  }
+  controls.update();
+  if (settle > 0 && solvers.length) {
+    solvers.forEach(s => { stepChain(s, 60); analyse(s); });
+    updateStrapInstances();
+    settle--;
+    if (t - lastReadout > 120 || settle === 0) { renderReadout(); lastReadout = t; if (settle === 0) refreshZoneTags(); }
+  }
+  renderer.render(scene, camera);
+}
+function refreshZoneTags() {
+  const nz = layout.zones.length;
+  document.querySelectorAll('#zones .zone').forEach((card, i) => {
+    const f = solvers[i], r = solvers[nz + i]; if (!f || !r) return; const [c, m] = zoneStatus(f, r);
+    const tag = card.querySelector('.zone-head .tag'); tag.className = 'tag ' + c; tag.textContent = m;
+  });
+}
+
+/* ---------------- load models ---------------- */
+async function loadSTL(name) {
+  const b64 = window.LINK_STL && window.LINK_STL[name];
+  if (!b64) throw new Error(name);
+  const bin = atob(b64); const buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  const g = new STLLoader().parse(buf.buffer);
+  g.computeVertexNormals();
+  return g;
+}
+(async () => {
+  applyPreset(state.preset); renderPresets(); syncOutputs();
+  const names = ['v3', 'v4', 'long', 'longbolt', 'wing', 'cutout', 'clamp'];
+  const results = await Promise.allSettled(names.map(loadSTL));
+  results.forEach((r, i) => { if (r.status === 'fulfilled') { geos[names[i]] = r.value; props[names[i]] = wingProps(r.value); } });
+  const missing = names.filter(n => !geos[n]);
+  if (missing.length) {
+    // fall back to simple blocks so the tool still works
+    const block = new THREE.BoxGeometry(75, 50, 25); block.translate(37.5, 25, 17.5);
+    missing.forEach(n => { if (n !== 'clamp') { geos[n] = block; props[n] = { chord: 50, thick: 25, te: 25, vol: 39 }; } });
+    $('loading').textContent = `Some link models did not load (${missing.join(', ')}). Showing blocks instead.`;
+    setTimeout(() => $('loading').hidden = true, 4000);
+  } else $('loading').hidden = true;
+  rebuild(); resize(); requestAnimationFrame(frame);
+  window.__rack = { camera, controls, state, solvers: () => solvers, rebuild, initChain, stepChain };
+})();
+</script>
+
+</body></html>
