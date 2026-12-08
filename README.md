@@ -20,6 +20,8 @@ The first use is a car crossbar ("wing" links with an airfoil top). The same ide
 ```
 cad/
   keyed-link-v5/     Latest: keyed section-start, section-end and standard links, assemblies, cadquery source
+  flat-top-compare/  Wings v5 standard link flipped to a flat top, next to the flat-bottom one
+  flush-roof/        Flush in-roof 5-channel concept: Flush v6 links, pivot caps, roof tray, ratchet cassette, fin separator, source
   keyed-link-wip/    Work-in-progress versions of the same parts
   reference/         Wings v3 (90 angle), v3 lightened concept, Wings v4 (STEP + STL)
   separator/         Separator clamp half ("Clamps side")
@@ -27,6 +29,13 @@ cad/
 renders/
   mockups/           Car mockups (v3 link), end-pin mockups (v2 horizontal pin, v1 vertical), old Long Bolt set, three.js scene sources
   keyed-link-v5/     Renders of the v5 keyed parts
+  flat-top-compare/  Flat-top vs flat-bottom link renders
+  flush-roof/        Flush in-roof concept renders (stowed, unpin and lift, kayak + surfboard, mattress, car scenes)
+studies/
+  tongue-groove/     Tongue plate / groove sizing sweep (recommends 8 long x 39.4 wide)
+  spine-comparison/  Link chain vs flexible spine flexibility chart
+  rollover-strength/ Rollover crush FEA, 6061/7075 aluminum vs PA66-GF30 and PC
+  aero-noise-fuel/   Drag, fuel and noise comparison of roof options (in progress)
 reference/           FEA maps, wrap comparison and a summary of the earlier design chat
 docs/                Interactive tools (static HTML)
 ```
@@ -55,6 +64,12 @@ All units are mm unless noted.
 
 ### Strap ends
 - A **horizontal ball-lock pin** (90° to the crossbar, along the car) through the sewn webbing loop on each side. Suggested 5/16 in (8 mm) stainless pin, about 2.5 in grip, in double shear. Pull one pin to swing the chain open like a gate and load under it.
+
+### Studies (summaries; details in `studies/`)
+- **Flush in-roof concept** (`cad/flush-roof/`): five roof channels, chains sit flush, split at mid with pivot caps and a fin separator. Not yet reviewed.
+- **Rollover strength** (`studies/rollover-strength/`): 6061 aluminum links pass the crush cases, glass-filled nylon and PC fail edge contact. The printed Ø5 pin stubs are the weak point; Ø8 steel through-bolts fix it. Recommendation: 6061 links with steel bolts.
+- **Tongue and groove** (`studies/tongue-groove/`): a shorter plate keeps the concave lock to longer pitch. Recommended 8 x 39.4 plate in an 8 x 40 groove (not yet adopted in CAD).
+- **Aero, noise and fuel** (`studies/aero-noise-fuel/`): still running, files are a snapshot.
 
 ## Next steps
 - FEA or a pull test on the gated section-start ear.

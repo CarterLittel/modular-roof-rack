@@ -1,0 +1,57 @@
+{
+ "flush": {
+  "dCd_per_m_span_mm": 0.020076681435779495,
+  "dCdA_3D_m2": 2.4995468387545472e-05,
+  "Cp_rms_roof_20mm_behind_rear": 0.24016421127855903,
+  "Cp_rms_roof_10mm_mid": 0.2475521371972821,
+  "Cp_rms_above_150mm": 0.2402934877129042,
+  "dB_vs_flat_roof_20mm_behind_rear": 0.33895538512714496,
+  "dB_vs_flat_roof_10mm_mid": 0.2711816827642655,
+  "dB_vs_flat_above_150mm": 0.3434582250034458
+ },
+ "flush_proud1mm": {
+  "dCd_per_m_span_mm": 0.012545731771388475,
+  "dCdA_3D_m2": 1.561943605537865e-05,
+  "Cp_rms_roof_20mm_behind_rear": 0.23269851082427467,
+  "Cp_rms_roof_10mm_mid": 0.25068771509225707,
+  "Cp_rms_above_150mm": 0.23258530760947044,
+  "dB_vs_flat_roof_20mm_behind_rear": 0.06466165852037109,
+  "dB_vs_flat_roof_10mm_mid": 0.38050912009654797,
+  "dB_vs_flat_above_150mm": 0.06026374380449091
+ },
+ "round": {
+  "dCd_per_m_span_mm": 27.369597343335304,
+  "Cd_per_bar_2D": 0.5387716012467579,
+  "Cp_rms_roof_20mm_behind_rear": 0.7489526639277511,
+  "Cp_rms_roof_10mm_mid": 0.6437604708045902,
+  "Cp_rms_above_150mm": 0.7185971477344233,
+  "dB_vs_flat_roof_20mm_behind_rear": 10.21787697562182,
+  "dB_vs_flat_roof_10mm_mid": 8.572334199685205,
+  "dB_vs_flat_above_150mm": 9.858327986692432
+ },
+ "square": {
+  "dCd_per_m_span_mm": 38.81140983150649,
+  "Cd_per_bar_2D": 0.6468568305251081,
+  "Cp_rms_roof_20mm_behind_rear": 0.7560438480575764,
+  "Cp_rms_roof_10mm_mid": 0.8562478069604552,
+  "Cp_rms_above_150mm": 0.7392064316808007,
+  "dB_vs_flat_roof_20mm_behind_rear": 10.299729256440614,
+  "dB_vs_flat_roof_10mm_mid": 11.049837524567888,
+  "dB_vs_flat_above_150mm": 10.10393294408447
+ },
+ "aero": {
+  "dCd_per_m_span_mm": 8.035402850288614,
+  "Cd_per_bar_2D": 0.20088507125721536,
+  "Cp_rms_roof_20mm_behind_rear": 0.4251986598939546,
+  "Cp_rms_roof_10mm_mid": 0.4209973157572929,
+  "Cp_rms_above_150mm": 0.4381486670061262,
+  "dB_vs_flat_roof_20mm_behind_rear": 5.300627320363297,
+  "dB_vs_flat_roof_10mm_mid": 4.883434617413461,
+  "dB_vs_flat_above_150mm": 5.56104810066432
+ },
+ "flat": {
+  "Cp_rms_roof_20mm_behind_rear": 0.23097263081593117,
+  "Cp_rms_roof_10mm_mid": 0.23994273006928588,
+  "Cp_rms_above_150mm": 0.23097718797109817
+ }
+}

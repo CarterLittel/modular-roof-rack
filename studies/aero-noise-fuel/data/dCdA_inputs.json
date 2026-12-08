@@ -1,0 +1,26 @@
+{
+ "round": {
+  "label": "Round 1\" tube bars + towers",
+  "lo": 0.082586108,
+  "mid": 0.10749413199999999,
+  "hi": 0.12344814400000001
+ },
+ "square": {
+  "label": "Square 30 mm bars + towers",
+  "lo": 0.1267742,
+  "mid": 0.1624144,
+  "hi": 0.20426800000000003
+ },
+ "aero": {
+  "label": "Aero (wing) bars + towers",
+  "lo": 0.023689,
+  "mid": 0.0369024,
+  "hi": 0.0578536
+ },
+ "flush": {
+  "label": "Flush 5-channel roof strap (stowed)",
+  "lo": 0.0005,
+  "mid": 0.00075,
+  "hi": 3.7493202581318204e-05
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "Aero bars + kayak in cradles": {
+  "dCdA": 0.1177,
+  "55mph_suv_pct": 7.9,
+  "65mph_suv_pct": 9.1,
+  "75mph_suv_pct": 10.1
+ },
+ "Square bars + kayak": {
+  "dCdA": 0.2432,
+  "55mph_suv_pct": 16.2,
+  "65mph_suv_pct": 18.8,
+  "75mph_suv_pct": 20.8
+ },
+ "Flush strap + kayak on roof": {
+  "dCdA": 0.0759,
+  "55mph_suv_pct": 5.1,
+  "65mph_suv_pct": 5.9,
+  "75mph_suv_pct": 6.5
+ }
+}
